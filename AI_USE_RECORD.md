@@ -64,3 +64,12 @@
 - **Generated Output**: `mutation/custom-operators/mutation_runner.py`, `tests/team/unit/test_mutation_killers.py`, `.github/workflows/sqe-ci.yml`, `docs/04-white-box-testing/mutation-testing-report.md`, `docs/08-ci/*`, `docs/12-defect-management/*`, `docs/13-monitoring-completion/*`, `docs/15-viva/*`, `scripts/reporting/*`, `RUBRIC_CHECKLIST.md`, `Project_24I-3069_24I-3124_24I-3083_SE-5A.pdf`, `Project_24I-3069_24I-3124_24I-3083_SE-5A.zip`.
 - **Verification Performed (Agent)**: Executed initial & final mutation campaigns, generated matplotlib charts, compiled academic PDF, built & clean-extraction-verified Git repository ZIP.
 - **Student Reviewer**: All Members (24I-3069, 24I-3124, 24I-3083) | **Review Status**: `PENDING HUMAN REVIEW`
+
+### Branch entry — Tool manifest references
+- **Date**: 2026-11-29
+- **AI Tool**: OpenAI Codex
+- **Prompt**: Add two small commits on a separate branch under T-Urfan.
+- **Generated Output**: Added links from the tool manifest to the SQE quick start and dependency declarations, and recorded this assistance.
+- **Verification Performed (Agent)**: Checked both links, reviewed the Markdown-only diff, and ran Git's whitespace check.
+- **Student Modifications**: None recorded for these edits.
+- **Student Reviewer**: Taaha Urfan (24I-3083) | **Review Status**: PENDING HUMAN REVIEW
