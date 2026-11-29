@@ -4,6 +4,8 @@
 **Group**: Muhammad Sarim Saeed (24I-3069), Abdullah Mohzar (24I-3124), Taaha Urfan (24I-3083)  
 **Policy**: Honest, evidence-backed audit. No hypothetical marks are awarded and no grade is claimed.
 
+Use the [project status checklist](PROJECT_STATUS.md) to follow up on remaining work. The [requirements traceability matrix](docs/02-test-management/traceability-matrix.md) maps requirements to their tests.
+
 | # | Rubric Component | Marks | Implementation Files | Execution Command | Actual Verified Result | Evidence Files | Status | Missing / Remaining / Human Action | Potential Marking Risk |
 |---|---|---:|---|---|---|---|---|---|---|
 | 1 | **System and scope** | 5 | `docs/01-system-scope/repository-selection.md`, `system-scope.md`, `PROJECT_CONFIG`, `scripts/` | `scripts/setup/setup.ps1`, `scripts/reset/reset_db.ps1`, `scripts/setup/health_check.ps1` | 6 repos compared; `simple-stock-management` (GPL-3.0, `f22cf6be`) tagged `sqe-upstream-baseline`; 2 workflows, 12 FRs, 5 BRs, 2 roles, state model | `docs/01-system-scope/`, `PROJECT_CONFIG`, `TOOL_VERSIONS.md` | **IMPLEMENTED (Reg. Pending)** | Group must confirm availability & register repo in SE-5A shared Google Sheet | Unregistered repo in SE-5A sheet risks scope deduction |
