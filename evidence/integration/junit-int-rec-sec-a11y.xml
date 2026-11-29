@@ -1,0 +1,1129 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="12" failures="0" skipped="3" tests="12" time="31.350" timestamp="2026-11-29T17:19:17.431728+05:00" hostname="DESKTOP-APVN703"><testcase classname="tests.team.integration.test_cross_workflow" name="test_cross_workflow_request_submit_dispatch_and_readback" time="5.941" /><testcase classname="tests.team.integration.test_cross_workflow" name="test_rejected_operations_preserve_shared_record_state" time="6.532" /><testcase classname="tests.team.integration.test_cross_workflow" name="test_defect_def01_repeated_dispatch_must_not_double_deduct" time="4.600"><skipped type="pytest.xfail" message="Genuine Upstream Defect DEF-01: Repeated POST /api/complete-transfer/ dispatches stock twice without verifying TransferItem existence." /></testcase><testcase classname="tests.team.integration.test_cross_workflow" name="test_defect_def02_soft_deleted_item_must_not_be_transferable" time="2.459"><skipped type="pytest.xfail" message="Genuine Upstream Defect DEF-02: POST /api/transfer/ allows transferring a soft-deleted (is_active=False) item." /></testcase><testcase classname="tests.team.integration.test_cross_workflow" name="test_defect_def03_shop_user_cannot_cancel_submitted_transfer" time="2.562"><skipped type="pytest.xfail" message="Genuine Upstream Defect DEF-03: Shop user can cancel an already-submitted (ordered=True) transfer, contradicting README.md." /></testcase><testcase classname="tests.team.recovery.test_failure_recovery" name="test_dispatch_controlled_db_failure_rollback_and_recovery" time="4.600" /><testcase classname="tests.team.security.test_rbac_playwright" name="test_sec01_shop_user_allowed_transfer_and_denied_dispatch[chromium]" time="1.160"><error message="failed on setup with &quot;django.core.exceptions.SynchronousOnlyOperation: You cannot call this from an async context - use a thread or sync_to_async.&quot;">transactional_db = None
+
+    @pytest.fixture
+    def seeded_env(transactional_db):
+        """Seed deterministic synthetic users, groups, Admin config, and items for live HTTP tests."""
+&gt;       managers, _ = Group.objects.get_or_create(name="managers")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\team\api\conftest.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+.venv\Lib\site-packages\django\db\models\manager.py:87: in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\django\db\models\query.py:1070: in get_or_create
+    return self.get(**kwargs), False
+           ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\django\db\models\query.py:718: in get
+    num = len(clone)
+          ^^^^^^^^^^
+.venv\Lib\site-packages\django\db\models\query.py:455: in __len__
+    self._fetch_all()
+.venv\Lib\site-packages\django\db\models\query.py:2287: in _fetch_all
+    self._result_cache = list(self._iterable_class(self))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\django\db\models\query.py:131: in __iter__
+    results = compiler.execute_sql(
+.venv\Lib\site-packages\django\db\models\sql\compiler.py:1641: in execute_sql
+    cursor = self.connection.cursor()
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = (&lt;DatabaseWrapper vendor='sqlite' alias='default'&gt;,), kwargs = {}
+
+    @wraps(func)
+    def inner(*args, **kwargs):
+        # Detect a running event loop in this thread.
+        try:
+            get_running_loop()
+        except RuntimeError:
+            pass
+        else:
+            if not os.environ.get("DJANGO_ALLOW_ASYNC_UNSAFE"):
+&gt;               raise SynchronousOnlyOperation(message)
+E               django.core.exceptions.SynchronousOnlyOperation: You cannot call this from an async context - use a thread or sync_to_async.
+
+.venv\Lib\site-packages\django\utils\asyncio.py:24: SynchronousOnlyOperation</error><error message="failed on teardown with &quot;django.core.exceptions.SynchronousOnlyOperation: You cannot call this from an async context - use a thread or sync_to_async.&quot;">request = &lt;SubRequest '_django_db_helper' for &lt;Function test_sec01_shop_user_allowed_transfer_and_denied_dispatch[chromium]&gt;&gt;
+django_db_setup = None
+django_db_blocker = &lt;pytest_django.plugin.DjangoDbBlocker object at 0x000002014A91C4A0&gt;
+
+    @pytest.fixture
+    def _django_db_helper(
+        request: pytest.FixtureRequest,
+        django_db_setup: None,  # noqa: ARG001
+        django_db_blocker: DjangoDbBlocker,
+    ) -&gt; Generator[None]:
+        if is_django_unittest(request):
+            yield
+            return
+    
+        from django import VERSION
+    
+        marker = request.node.get_closest_marker("django_db")
+        if marker:
+            (
+                transactional,
+                reset_sequences,
+                databases,
+                serialized_rollback,
+                available_apps,
+            ) = validate_django_db(marker)
+        else:
+            (
+                transactional,
+                reset_sequences,
+                databases,
+                serialized_rollback,
+                available_apps,
+            ) = False, False, None, False, None
+    
+        transactional = (
+            transactional
+            or reset_sequences
+            or ("transactional_db" in request.fixturenames or "live_server" in request.fixturenames)
+        )
+        reset_sequences = reset_sequences or ("django_db_reset_sequences" in request.fixturenames)
+        serialized_rollback = serialized_rollback or (
+            "django_db_serialized_rollback" in request.fixturenames
+        )
+    
+        with django_db_blocker.unblock():
+            import django.db
+            import django.test
+    
+            if transactional:
+                test_case_class = django.test.TransactionTestCase
+            else:
+                test_case_class = django.test.TestCase
+    
+            _reset_sequences = reset_sequences
+            _serialized_rollback = serialized_rollback
+            _databases = databases
+            _available_apps = available_apps
+    
+            class PytestDjangoTestCase(test_case_class):  # type: ignore[misc,valid-type]
+                reset_sequences = _reset_sequences
+                serialized_rollback = _serialized_rollback
+                if _databases is not None:
+                    databases = _databases
+                if _available_apps is not None:
+                    available_apps = _available_apps
+    
+                # For non-transactional tests, skip executing `django.test.TestCase`'s
+                # `setUpClass`/`tearDownClass`, only execute the super class ones.
+                #
+                # `TestCase`'s class setup manages the `setUpTestData`/class-level
+                # transaction functionality. We don't use it; instead we (will) offer
+                # our own alternatives. So it only adds overhead, and does some things
+                # which conflict with our (planned) functionality, particularly, it
+                # closes all database connections in `tearDownClass` which inhibits
+                # wrapping tests in higher-scoped transactions.
+                #
+                # It's possible a new version of Django will add some unrelated
+                # functionality to these methods, in which case skipping them completely
+                # would not be desirable. Let's cross that bridge when we get there...
+                if not transactional:
+    
+                    @classmethod
+                    def setUpClass(cls) -&gt; None:
+                        super(django.test.TestCase, cls).setUpClass()
+    
+                    @classmethod
+                    def tearDownClass(cls) -&gt; None:
+                        super(django.test.TestCase, cls).tearDownClass()
+    
+            PytestDjangoTestCase.setUpClass()
+    
+            test_case = PytestDjangoTestCase(methodName="__init__")
+            if VERSION &gt;= (6, 0):
+                pre_setup_ran_eagerly = PytestDjangoTestCase._pre_setup_ran_eagerly
+            else:
+                pre_setup_ran_eagerly = getattr(PytestDjangoTestCase, "_pre_setup_ran_eagerly", False)
+            if not pre_setup_ran_eagerly:
+                # For a TransactionTestCase, setUpClass() has already run _pre_setup() and set
+                # this flag to say so.
+                test_case._pre_setup()
+    
+            yield
+    
+&gt;           test_case._post_teardown()
+
+.venv\Lib\site-packages\pytest_django\fixtures.py:305: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+.venv\Lib\site-packages\django\test\testcases.py:1243: in _post_teardown
+    self._fixture_teardown()
+.venv\Lib\site-packages\django\test\testcases.py:1278: in _fixture_teardown
+    call_command(
+.venv\Lib\site-packages\django\core\management\__init__.py:195: in call_command
+    return command.execute(*args, **defaults)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\django\core\management\base.py:466: in execute
+    output = self.handle(*args, **options)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\django\core\management\commands\flush.py:52: in handle
+    sql_list = sql_flush(
+.venv\Lib\site-packages\django\core\management\sql.py:11: in sql_flush
+    tables = connection.introspection.django_table_names(
+.venv\Lib\site-packages\django\db\backends\base\introspection.py:122: in django_table_names
+    existing_tables = set(self.table_names(include_views=include_views))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\django\db\backends\base\introspection.py:68: in table_names
+    with self.connection.cursor() as cursor:
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = (&lt;DatabaseWrapper vendor='sqlite' alias='default'&gt;,), kwargs = {}
+
+    @wraps(func)
+    def inner(*args, **kwargs):
+        # Detect a running event loop in this thread.
+        try:
+            get_running_loop()
+        except RuntimeError:
+            pass
+        else:
+            if not os.environ.get("DJANGO_ALLOW_ASYNC_UNSAFE"):
+&gt;               raise SynchronousOnlyOperation(message)
+E               django.core.exceptions.SynchronousOnlyOperation: You cannot call this from an async context - use a thread or sync_to_async.
+
+.venv\Lib\site-packages\django\utils\asyncio.py:24: SynchronousOnlyOperation</error></testcase><testcase classname="tests.team.security.test_rbac_playwright" name="test_sec03_shop_user_denied_item_creation_and_edit_lock[chromium]" time="0.094"><error message="failed on setup with &quot;django.core.exceptions.SynchronousOnlyOperation: You cannot call this from an async context - use a thread or sync_to_async.&quot;">transactional_db = None
+
+    @pytest.fixture
+    def seeded_env(transactional_db):
+        """Seed deterministic synthetic users, groups, Admin config, and items for live HTTP tests."""
+&gt;       managers, _ = Group.objects.get_or_create(name="managers")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\team\api\conftest.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+.venv\Lib\site-packages\django\db\models\manager.py:87: in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\django\db\models\query.py:1070: in get_or_create
+    return self.get(**kwargs), False
+           ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\django\db\models\query.py:718: in get
+    num = len(clone)
+          ^^^^^^^^^^
+.venv\Lib\site-packages\django\db\models\query.py:455: in __len__
+    self._fetch_all()
+.venv\Lib\site-packages\django\db\models\query.py:2287: in _fetch_all
+    self._result_cache = list(self._iterable_class(self))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\django\db\models\query.py:131: in __iter__
+    results = compiler.execute_sql(
+.venv\Lib\site-packages\django\db\models\sql\compiler.py:1641: in execute_sql
+    cursor = self.connection.cursor()
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = (&lt;DatabaseWrapper vendor='sqlite' alias='default'&gt;,), kwargs = {}
+
+    @wraps(func)
+    def inner(*args, **kwargs):
+        # Detect a running event loop in this thread.
+        try:
+            get_running_loop()
+        except RuntimeError:
+            pass
+        else:
+            if not os.environ.get("DJANGO_ALLOW_ASYNC_UNSAFE"):
+&gt;               raise SynchronousOnlyOperation(message)
+E               django.core.exceptions.SynchronousOnlyOperation: You cannot call this from an async context - use a thread or sync_to_async.
+
+.venv\Lib\site-packages\django\utils\asyncio.py:24: SynchronousOnlyOperation</error><error message="failed on teardown with &quot;django.core.exceptions.SynchronousOnlyOperation: You cannot call this from an async context - use a thread or sync_to_async.&quot;">request = &lt;SubRequest '_django_db_helper' for &lt;Function test_sec03_shop_user_denied_item_creation_and_edit_lock[chromium]&gt;&gt;
+django_db_setup = None
+django_db_blocker = &lt;pytest_django.plugin.DjangoDbBlocker object at 0x000002014A91C4A0&gt;
+
+    @pytest.fixture
+    def _django_db_helper(
+        request: pytest.FixtureRequest,
+        django_db_setup: None,  # noqa: ARG001
+        django_db_blocker: DjangoDbBlocker,
+    ) -&gt; Generator[None]:
+        if is_django_unittest(request):
+            yield
+            return
+    
+        from django import VERSION
+    
+        marker = request.node.get_closest_marker("django_db")
+        if marker:
+            (
+                transactional,
+                reset_sequences,
+                databases,
+                serialized_rollback,
+                available_apps,
+            ) = validate_django_db(marker)
+        else:
+            (
+                transactional,
+                reset_sequences,
+                databases,
+                serialized_rollback,
+                available_apps,
+            ) = False, False, None, False, None
+    
+        transactional = (
+            transactional
+            or reset_sequences
+            or ("transactional_db" in request.fixturenames or "live_server" in request.fixturenames)
+        )
+        reset_sequences = reset_sequences or ("django_db_reset_sequences" in request.fixturenames)
+        serialized_rollback = serialized_rollback or (
+            "django_db_serialized_rollback" in request.fixturenames
+        )
+    
+        with django_db_blocker.unblock():
+            import django.db
+            import django.test
+    
+            if transactional:
+                test_case_class = django.test.TransactionTestCase
+            else:
+                test_case_class = django.test.TestCase
+    
+            _reset_sequences = reset_sequences
+            _serialized_rollback = serialized_rollback
+            _databases = databases
+            _available_apps = available_apps
+    
+            class PytestDjangoTestCase(test_case_class):  # type: ignore[misc,valid-type]
+                reset_sequences = _reset_sequences
+                serialized_rollback = _serialized_rollback
+                if _databases is not None:
+                    databases = _databases
+                if _available_apps is not None:
+                    available_apps = _available_apps
+    
+                # For non-transactional tests, skip executing `django.test.TestCase`'s
+                # `setUpClass`/`tearDownClass`, only execute the super class ones.
+                #
+                # `TestCase`'s class setup manages the `setUpTestData`/class-level
+                # transaction functionality. We don't use it; instead we (will) offer
+                # our own alternatives. So it only adds overhead, and does some things
+                # which conflict with our (planned) functionality, particularly, it
+                # closes all database connections in `tearDownClass` which inhibits
+                # wrapping tests in higher-scoped transactions.
+                #
+                # It's possible a new version of Django will add some unrelated
+                # functionality to these methods, in which case skipping them completely
+                # would not be desirable. Let's cross that bridge when we get there...
+                if not transactional:
+    
+                    @classmethod
+                    def setUpClass(cls) -&gt; None:
+                        super(django.test.TestCase, cls).setUpClass()
+    
+                    @classmethod
+                    def tearDownClass(cls) -&gt; None:
+                        super(django.test.TestCase, cls).tearDownClass()
+    
+            PytestDjangoTestCase.setUpClass()
+    
+            test_case = PytestDjangoTestCase(methodName="__init__")
+            if VERSION &gt;= (6, 0):
+                pre_setup_ran_eagerly = PytestDjangoTestCase._pre_setup_ran_eagerly
+            else:
+                pre_setup_ran_eagerly = getattr(PytestDjangoTestCase, "_pre_setup_ran_eagerly", False)
+            if not pre_setup_ran_eagerly:
+                # For a TransactionTestCase, setUpClass() has already run _pre_setup() and set
+                # this flag to say so.
+                test_case._pre_setup()
+    
+            yield
+    
+&gt;           test_case._post_teardown()
+
+.venv\Lib\site-packages\pytest_django\fixtures.py:305: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+.venv\Lib\site-packages\django\test\testcases.py:1243: in _post_teardown
+    self._fixture_teardown()
+.venv\Lib\site-packages\django\test\testcases.py:1278: in _fixture_teardown
+    call_command(
+.venv\Lib\site-packages\django\core\management\__init__.py:195: in call_command
+    return command.execute(*args, **defaults)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\django\core\management\base.py:466: in execute
+    output = self.handle(*args, **options)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\django\core\management\commands\flush.py:52: in handle
+    sql_list = sql_flush(
+.venv\Lib\site-packages\django\core\management\sql.py:11: in sql_flush
+    tables = connection.introspection.django_table_names(
+.venv\Lib\site-packages\django\db\backends\base\introspection.py:122: in django_table_names
+    existing_tables = set(self.table_names(include_views=include_views))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\django\db\backends\base\introspection.py:68: in table_names
+    with self.connection.cursor() as cursor:
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = (&lt;DatabaseWrapper vendor='sqlite' alias='default'&gt;,), kwargs = {}
+
+    @wraps(func)
+    def inner(*args, **kwargs):
+        # Detect a running event loop in this thread.
+        try:
+            get_running_loop()
+        except RuntimeError:
+            pass
+        else:
+            if not os.environ.get("DJANGO_ALLOW_ASYNC_UNSAFE"):
+&gt;               raise SynchronousOnlyOperation(message)
+E               django.core.exceptions.SynchronousOnlyOperation: You cannot call this from an async context - use a thread or sync_to_async.
+
+.venv\Lib\site-packages\django\utils\asyncio.py:24: SynchronousOnlyOperation</error></testcase><testcase classname="tests.team.security.test_rbac_playwright" name="test_sec05_shop_user_denied_idor_cancel_other_shop_transfer[chromium]" time="0.133"><error message="failed on setup with &quot;django.core.exceptions.SynchronousOnlyOperation: You cannot call this from an async context - use a thread or sync_to_async.&quot;">transactional_db = None
+
+    @pytest.fixture
+    def seeded_env(transactional_db):
+        """Seed deterministic synthetic users, groups, Admin config, and items for live HTTP tests."""
+&gt;       managers, _ = Group.objects.get_or_create(name="managers")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\team\api\conftest.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+.venv\Lib\site-packages\django\db\models\manager.py:87: in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\django\db\models\query.py:1070: in get_or_create
+    return self.get(**kwargs), False
+           ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\django\db\models\query.py:718: in get
+    num = len(clone)
+          ^^^^^^^^^^
+.venv\Lib\site-packages\django\db\models\query.py:455: in __len__
+    self._fetch_all()
+.venv\Lib\site-packages\django\db\models\query.py:2287: in _fetch_all
+    self._result_cache = list(self._iterable_class(self))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\django\db\models\query.py:131: in __iter__
+    results = compiler.execute_sql(
+.venv\Lib\site-packages\django\db\models\sql\compiler.py:1641: in execute_sql
+    cursor = self.connection.cursor()
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = (&lt;DatabaseWrapper vendor='sqlite' alias='default'&gt;,), kwargs = {}
+
+    @wraps(func)
+    def inner(*args, **kwargs):
+        # Detect a running event loop in this thread.
+        try:
+            get_running_loop()
+        except RuntimeError:
+            pass
+        else:
+            if not os.environ.get("DJANGO_ALLOW_ASYNC_UNSAFE"):
+&gt;               raise SynchronousOnlyOperation(message)
+E               django.core.exceptions.SynchronousOnlyOperation: You cannot call this from an async context - use a thread or sync_to_async.
+
+.venv\Lib\site-packages\django\utils\asyncio.py:24: SynchronousOnlyOperation</error><error message="failed on teardown with &quot;django.core.exceptions.SynchronousOnlyOperation: You cannot call this from an async context - use a thread or sync_to_async.&quot;">request = &lt;SubRequest '_django_db_helper' for &lt;Function test_sec05_shop_user_denied_idor_cancel_other_shop_transfer[chromium]&gt;&gt;
+django_db_setup = None
+django_db_blocker = &lt;pytest_django.plugin.DjangoDbBlocker object at 0x000002014A91C4A0&gt;
+
+    @pytest.fixture
+    def _django_db_helper(
+        request: pytest.FixtureRequest,
+        django_db_setup: None,  # noqa: ARG001
+        django_db_blocker: DjangoDbBlocker,
+    ) -&gt; Generator[None]:
+        if is_django_unittest(request):
+            yield
+            return
+    
+        from django import VERSION
+    
+        marker = request.node.get_closest_marker("django_db")
+        if marker:
+            (
+                transactional,
+                reset_sequences,
+                databases,
+                serialized_rollback,
+                available_apps,
+            ) = validate_django_db(marker)
+        else:
+            (
+                transactional,
+                reset_sequences,
+                databases,
+                serialized_rollback,
+                available_apps,
+            ) = False, False, None, False, None
+    
+        transactional = (
+            transactional
+            or reset_sequences
+            or ("transactional_db" in request.fixturenames or "live_server" in request.fixturenames)
+        )
+        reset_sequences = reset_sequences or ("django_db_reset_sequences" in request.fixturenames)
+        serialized_rollback = serialized_rollback or (
+            "django_db_serialized_rollback" in request.fixturenames
+        )
+    
+        with django_db_blocker.unblock():
+            import django.db
+            import django.test
+    
+            if transactional:
+                test_case_class = django.test.TransactionTestCase
+            else:
+                test_case_class = django.test.TestCase
+    
+            _reset_sequences = reset_sequences
+            _serialized_rollback = serialized_rollback
+            _databases = databases
+            _available_apps = available_apps
+    
+            class PytestDjangoTestCase(test_case_class):  # type: ignore[misc,valid-type]
+                reset_sequences = _reset_sequences
+                serialized_rollback = _serialized_rollback
+                if _databases is not None:
+                    databases = _databases
+                if _available_apps is not None:
+                    available_apps = _available_apps
+    
+                # For non-transactional tests, skip executing `django.test.TestCase`'s
+                # `setUpClass`/`tearDownClass`, only execute the super class ones.
+                #
+                # `TestCase`'s class setup manages the `setUpTestData`/class-level
+                # transaction functionality. We don't use it; instead we (will) offer
+                # our own alternatives. So it only adds overhead, and does some things
+                # which conflict with our (planned) functionality, particularly, it
+                # closes all database connections in `tearDownClass` which inhibits
+                # wrapping tests in higher-scoped transactions.
+                #
+                # It's possible a new version of Django will add some unrelated
+                # functionality to these methods, in which case skipping them completely
+                # would not be desirable. Let's cross that bridge when we get there...
+                if not transactional:
+    
+                    @classmethod
+                    def setUpClass(cls) -&gt; None:
+                        super(django.test.TestCase, cls).setUpClass()
+    
+                    @classmethod
+                    def tearDownClass(cls) -&gt; None:
+                        super(django.test.TestCase, cls).tearDownClass()
+    
+            PytestDjangoTestCase.setUpClass()
+    
+            test_case = PytestDjangoTestCase(methodName="__init__")
+            if VERSION &gt;= (6, 0):
+                pre_setup_ran_eagerly = PytestDjangoTestCase._pre_setup_ran_eagerly
+            else:
+                pre_setup_ran_eagerly = getattr(PytestDjangoTestCase, "_pre_setup_ran_eagerly", False)
+            if not pre_setup_ran_eagerly:
+                # For a TransactionTestCase, setUpClass() has already run _pre_setup() and set
+                # this flag to say so.
+                test_case._pre_setup()
+    
+            yield
+    
+&gt;           test_case._post_teardown()
+
+.venv\Lib\site-packages\pytest_django\fixtures.py:305: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+.venv\Lib\site-packages\django\test\testcases.py:1243: in _post_teardown
+    self._fixture_teardown()
+.venv\Lib\site-packages\django\test\testcases.py:1278: in _fixture_teardown
+    call_command(
+.venv\Lib\site-packages\django\core\management\__init__.py:195: in call_command
+    return command.execute(*args, **defaults)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\django\core\management\base.py:466: in execute
+    output = self.handle(*args, **options)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\django\core\management\commands\flush.py:52: in handle
+    sql_list = sql_flush(
+.venv\Lib\site-packages\django\core\management\sql.py:11: in sql_flush
+    tables = connection.introspection.django_table_names(
+.venv\Lib\site-packages\django\db\backends\base\introspection.py:122: in django_table_names
+    existing_tables = set(self.table_names(include_views=include_views))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\django\db\backends\base\introspection.py:68: in table_names
+    with self.connection.cursor() as cursor:
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = (&lt;DatabaseWrapper vendor='sqlite' alias='default'&gt;,), kwargs = {}
+
+    @wraps(func)
+    def inner(*args, **kwargs):
+        # Detect a running event loop in this thread.
+        try:
+            get_running_loop()
+        except RuntimeError:
+            pass
+        else:
+            if not os.environ.get("DJANGO_ALLOW_ASYNC_UNSAFE"):
+&gt;               raise SynchronousOnlyOperation(message)
+E               django.core.exceptions.SynchronousOnlyOperation: You cannot call this from an async context - use a thread or sync_to_async.
+
+.venv\Lib\site-packages\django\utils\asyncio.py:24: SynchronousOnlyOperation</error></testcase><testcase classname="tests.team.security.test_rbac_playwright" name="test_sec06_manager_allowed_dispatch_and_denied_shop_transfer[chromium]" time="0.098"><error message="failed on setup with &quot;django.core.exceptions.SynchronousOnlyOperation: You cannot call this from an async context - use a thread or sync_to_async.&quot;">transactional_db = None
+
+    @pytest.fixture
+    def seeded_env(transactional_db):
+        """Seed deterministic synthetic users, groups, Admin config, and items for live HTTP tests."""
+&gt;       managers, _ = Group.objects.get_or_create(name="managers")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\team\api\conftest.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+.venv\Lib\site-packages\django\db\models\manager.py:87: in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\django\db\models\query.py:1070: in get_or_create
+    return self.get(**kwargs), False
+           ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\django\db\models\query.py:718: in get
+    num = len(clone)
+          ^^^^^^^^^^
+.venv\Lib\site-packages\django\db\models\query.py:455: in __len__
+    self._fetch_all()
+.venv\Lib\site-packages\django\db\models\query.py:2287: in _fetch_all
+    self._result_cache = list(self._iterable_class(self))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\django\db\models\query.py:131: in __iter__
+    results = compiler.execute_sql(
+.venv\Lib\site-packages\django\db\models\sql\compiler.py:1641: in execute_sql
+    cursor = self.connection.cursor()
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = (&lt;DatabaseWrapper vendor='sqlite' alias='default'&gt;,), kwargs = {}
+
+    @wraps(func)
+    def inner(*args, **kwargs):
+        # Detect a running event loop in this thread.
+        try:
+            get_running_loop()
+        except RuntimeError:
+            pass
+        else:
+            if not os.environ.get("DJANGO_ALLOW_ASYNC_UNSAFE"):
+&gt;               raise SynchronousOnlyOperation(message)
+E               django.core.exceptions.SynchronousOnlyOperation: You cannot call this from an async context - use a thread or sync_to_async.
+
+.venv\Lib\site-packages\django\utils\asyncio.py:24: SynchronousOnlyOperation</error><error message="failed on teardown with &quot;django.core.exceptions.SynchronousOnlyOperation: You cannot call this from an async context - use a thread or sync_to_async.&quot;">request = &lt;SubRequest '_django_db_helper' for &lt;Function test_sec06_manager_allowed_dispatch_and_denied_shop_transfer[chromium]&gt;&gt;
+django_db_setup = None
+django_db_blocker = &lt;pytest_django.plugin.DjangoDbBlocker object at 0x000002014A91C4A0&gt;
+
+    @pytest.fixture
+    def _django_db_helper(
+        request: pytest.FixtureRequest,
+        django_db_setup: None,  # noqa: ARG001
+        django_db_blocker: DjangoDbBlocker,
+    ) -&gt; Generator[None]:
+        if is_django_unittest(request):
+            yield
+            return
+    
+        from django import VERSION
+    
+        marker = request.node.get_closest_marker("django_db")
+        if marker:
+            (
+                transactional,
+                reset_sequences,
+                databases,
+                serialized_rollback,
+                available_apps,
+            ) = validate_django_db(marker)
+        else:
+            (
+                transactional,
+                reset_sequences,
+                databases,
+                serialized_rollback,
+                available_apps,
+            ) = False, False, None, False, None
+    
+        transactional = (
+            transactional
+            or reset_sequences
+            or ("transactional_db" in request.fixturenames or "live_server" in request.fixturenames)
+        )
+        reset_sequences = reset_sequences or ("django_db_reset_sequences" in request.fixturenames)
+        serialized_rollback = serialized_rollback or (
+            "django_db_serialized_rollback" in request.fixturenames
+        )
+    
+        with django_db_blocker.unblock():
+            import django.db
+            import django.test
+    
+            if transactional:
+                test_case_class = django.test.TransactionTestCase
+            else:
+                test_case_class = django.test.TestCase
+    
+            _reset_sequences = reset_sequences
+            _serialized_rollback = serialized_rollback
+            _databases = databases
+            _available_apps = available_apps
+    
+            class PytestDjangoTestCase(test_case_class):  # type: ignore[misc,valid-type]
+                reset_sequences = _reset_sequences
+                serialized_rollback = _serialized_rollback
+                if _databases is not None:
+                    databases = _databases
+                if _available_apps is not None:
+                    available_apps = _available_apps
+    
+                # For non-transactional tests, skip executing `django.test.TestCase`'s
+                # `setUpClass`/`tearDownClass`, only execute the super class ones.
+                #
+                # `TestCase`'s class setup manages the `setUpTestData`/class-level
+                # transaction functionality. We don't use it; instead we (will) offer
+                # our own alternatives. So it only adds overhead, and does some things
+                # which conflict with our (planned) functionality, particularly, it
+                # closes all database connections in `tearDownClass` which inhibits
+                # wrapping tests in higher-scoped transactions.
+                #
+                # It's possible a new version of Django will add some unrelated
+                # functionality to these methods, in which case skipping them completely
+                # would not be desirable. Let's cross that bridge when we get there...
+                if not transactional:
+    
+                    @classmethod
+                    def setUpClass(cls) -&gt; None:
+                        super(django.test.TestCase, cls).setUpClass()
+    
+                    @classmethod
+                    def tearDownClass(cls) -&gt; None:
+                        super(django.test.TestCase, cls).tearDownClass()
+    
+            PytestDjangoTestCase.setUpClass()
+    
+            test_case = PytestDjangoTestCase(methodName="__init__")
+            if VERSION &gt;= (6, 0):
+                pre_setup_ran_eagerly = PytestDjangoTestCase._pre_setup_ran_eagerly
+            else:
+                pre_setup_ran_eagerly = getattr(PytestDjangoTestCase, "_pre_setup_ran_eagerly", False)
+            if not pre_setup_ran_eagerly:
+                # For a TransactionTestCase, setUpClass() has already run _pre_setup() and set
+                # this flag to say so.
+                test_case._pre_setup()
+    
+            yield
+    
+&gt;           test_case._post_teardown()
+
+.venv\Lib\site-packages\pytest_django\fixtures.py:305: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+.venv\Lib\site-packages\django\test\testcases.py:1243: in _post_teardown
+    self._fixture_teardown()
+.venv\Lib\site-packages\django\test\testcases.py:1278: in _fixture_teardown
+    call_command(
+.venv\Lib\site-packages\django\core\management\__init__.py:195: in call_command
+    return command.execute(*args, **defaults)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\django\core\management\base.py:466: in execute
+    output = self.handle(*args, **options)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\django\core\management\commands\flush.py:52: in handle
+    sql_list = sql_flush(
+.venv\Lib\site-packages\django\core\management\sql.py:11: in sql_flush
+    tables = connection.introspection.django_table_names(
+.venv\Lib\site-packages\django\db\backends\base\introspection.py:122: in django_table_names
+    existing_tables = set(self.table_names(include_views=include_views))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\django\db\backends\base\introspection.py:68: in table_names
+    with self.connection.cursor() as cursor:
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = (&lt;DatabaseWrapper vendor='sqlite' alias='default'&gt;,), kwargs = {}
+
+    @wraps(func)
+    def inner(*args, **kwargs):
+        # Detect a running event loop in this thread.
+        try:
+            get_running_loop()
+        except RuntimeError:
+            pass
+        else:
+            if not os.environ.get("DJANGO_ALLOW_ASYNC_UNSAFE"):
+&gt;               raise SynchronousOnlyOperation(message)
+E               django.core.exceptions.SynchronousOnlyOperation: You cannot call this from an async context - use a thread or sync_to_async.
+
+.venv\Lib\site-packages\django\utils\asyncio.py:24: SynchronousOnlyOperation</error></testcase><testcase classname="tests.team.accessibility.test_usability_keyboard" name="test_usability_wf01_error_recovery_and_submission[chromium]" time="0.107"><error message="failed on setup with &quot;django.core.exceptions.SynchronousOnlyOperation: You cannot call this from an async context - use a thread or sync_to_async.&quot;">transactional_db = None
+
+    @pytest.fixture
+    def seeded_env(transactional_db):
+        """Seed deterministic synthetic users, groups, Admin config, and items for live HTTP tests."""
+&gt;       managers, _ = Group.objects.get_or_create(name="managers")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\team\api\conftest.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+.venv\Lib\site-packages\django\db\models\manager.py:87: in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\django\db\models\query.py:1070: in get_or_create
+    return self.get(**kwargs), False
+           ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\django\db\models\query.py:718: in get
+    num = len(clone)
+          ^^^^^^^^^^
+.venv\Lib\site-packages\django\db\models\query.py:455: in __len__
+    self._fetch_all()
+.venv\Lib\site-packages\django\db\models\query.py:2287: in _fetch_all
+    self._result_cache = list(self._iterable_class(self))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\django\db\models\query.py:131: in __iter__
+    results = compiler.execute_sql(
+.venv\Lib\site-packages\django\db\models\sql\compiler.py:1641: in execute_sql
+    cursor = self.connection.cursor()
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = (&lt;DatabaseWrapper vendor='sqlite' alias='default'&gt;,), kwargs = {}
+
+    @wraps(func)
+    def inner(*args, **kwargs):
+        # Detect a running event loop in this thread.
+        try:
+            get_running_loop()
+        except RuntimeError:
+            pass
+        else:
+            if not os.environ.get("DJANGO_ALLOW_ASYNC_UNSAFE"):
+&gt;               raise SynchronousOnlyOperation(message)
+E               django.core.exceptions.SynchronousOnlyOperation: You cannot call this from an async context - use a thread or sync_to_async.
+
+.venv\Lib\site-packages\django\utils\asyncio.py:24: SynchronousOnlyOperation</error><error message="failed on teardown with &quot;django.core.exceptions.SynchronousOnlyOperation: You cannot call this from an async context - use a thread or sync_to_async.&quot;">request = &lt;SubRequest '_django_db_helper' for &lt;Function test_usability_wf01_error_recovery_and_submission[chromium]&gt;&gt;
+django_db_setup = None
+django_db_blocker = &lt;pytest_django.plugin.DjangoDbBlocker object at 0x000002014A91C4A0&gt;
+
+    @pytest.fixture
+    def _django_db_helper(
+        request: pytest.FixtureRequest,
+        django_db_setup: None,  # noqa: ARG001
+        django_db_blocker: DjangoDbBlocker,
+    ) -&gt; Generator[None]:
+        if is_django_unittest(request):
+            yield
+            return
+    
+        from django import VERSION
+    
+        marker = request.node.get_closest_marker("django_db")
+        if marker:
+            (
+                transactional,
+                reset_sequences,
+                databases,
+                serialized_rollback,
+                available_apps,
+            ) = validate_django_db(marker)
+        else:
+            (
+                transactional,
+                reset_sequences,
+                databases,
+                serialized_rollback,
+                available_apps,
+            ) = False, False, None, False, None
+    
+        transactional = (
+            transactional
+            or reset_sequences
+            or ("transactional_db" in request.fixturenames or "live_server" in request.fixturenames)
+        )
+        reset_sequences = reset_sequences or ("django_db_reset_sequences" in request.fixturenames)
+        serialized_rollback = serialized_rollback or (
+            "django_db_serialized_rollback" in request.fixturenames
+        )
+    
+        with django_db_blocker.unblock():
+            import django.db
+            import django.test
+    
+            if transactional:
+                test_case_class = django.test.TransactionTestCase
+            else:
+                test_case_class = django.test.TestCase
+    
+            _reset_sequences = reset_sequences
+            _serialized_rollback = serialized_rollback
+            _databases = databases
+            _available_apps = available_apps
+    
+            class PytestDjangoTestCase(test_case_class):  # type: ignore[misc,valid-type]
+                reset_sequences = _reset_sequences
+                serialized_rollback = _serialized_rollback
+                if _databases is not None:
+                    databases = _databases
+                if _available_apps is not None:
+                    available_apps = _available_apps
+    
+                # For non-transactional tests, skip executing `django.test.TestCase`'s
+                # `setUpClass`/`tearDownClass`, only execute the super class ones.
+                #
+                # `TestCase`'s class setup manages the `setUpTestData`/class-level
+                # transaction functionality. We don't use it; instead we (will) offer
+                # our own alternatives. So it only adds overhead, and does some things
+                # which conflict with our (planned) functionality, particularly, it
+                # closes all database connections in `tearDownClass` which inhibits
+                # wrapping tests in higher-scoped transactions.
+                #
+                # It's possible a new version of Django will add some unrelated
+                # functionality to these methods, in which case skipping them completely
+                # would not be desirable. Let's cross that bridge when we get there...
+                if not transactional:
+    
+                    @classmethod
+                    def setUpClass(cls) -&gt; None:
+                        super(django.test.TestCase, cls).setUpClass()
+    
+                    @classmethod
+                    def tearDownClass(cls) -&gt; None:
+                        super(django.test.TestCase, cls).tearDownClass()
+    
+            PytestDjangoTestCase.setUpClass()
+    
+            test_case = PytestDjangoTestCase(methodName="__init__")
+            if VERSION &gt;= (6, 0):
+                pre_setup_ran_eagerly = PytestDjangoTestCase._pre_setup_ran_eagerly
+            else:
+                pre_setup_ran_eagerly = getattr(PytestDjangoTestCase, "_pre_setup_ran_eagerly", False)
+            if not pre_setup_ran_eagerly:
+                # For a TransactionTestCase, setUpClass() has already run _pre_setup() and set
+                # this flag to say so.
+                test_case._pre_setup()
+    
+            yield
+    
+&gt;           test_case._post_teardown()
+
+.venv\Lib\site-packages\pytest_django\fixtures.py:305: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+.venv\Lib\site-packages\django\test\testcases.py:1243: in _post_teardown
+    self._fixture_teardown()
+.venv\Lib\site-packages\django\test\testcases.py:1278: in _fixture_teardown
+    call_command(
+.venv\Lib\site-packages\django\core\management\__init__.py:195: in call_command
+    return command.execute(*args, **defaults)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\django\core\management\base.py:466: in execute
+    output = self.handle(*args, **options)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\django\core\management\commands\flush.py:52: in handle
+    sql_list = sql_flush(
+.venv\Lib\site-packages\django\core\management\sql.py:11: in sql_flush
+    tables = connection.introspection.django_table_names(
+.venv\Lib\site-packages\django\db\backends\base\introspection.py:122: in django_table_names
+    existing_tables = set(self.table_names(include_views=include_views))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\django\db\backends\base\introspection.py:68: in table_names
+    with self.connection.cursor() as cursor:
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = (&lt;DatabaseWrapper vendor='sqlite' alias='default'&gt;,), kwargs = {}
+
+    @wraps(func)
+    def inner(*args, **kwargs):
+        # Detect a running event loop in this thread.
+        try:
+            get_running_loop()
+        except RuntimeError:
+            pass
+        else:
+            if not os.environ.get("DJANGO_ALLOW_ASYNC_UNSAFE"):
+&gt;               raise SynchronousOnlyOperation(message)
+E               django.core.exceptions.SynchronousOnlyOperation: You cannot call this from an async context - use a thread or sync_to_async.
+
+.venv\Lib\site-packages\django\utils\asyncio.py:24: SynchronousOnlyOperation</error></testcase><testcase classname="tests.team.accessibility.test_usability_keyboard" name="test_usability_wf02_keyboard_only_login_and_dispatch[chromium]" time="0.581"><error message="failed on setup with &quot;django.core.exceptions.SynchronousOnlyOperation: You cannot call this from an async context - use a thread or sync_to_async.&quot;">transactional_db = None
+
+    @pytest.fixture
+    def seeded_env(transactional_db):
+        """Seed deterministic synthetic users, groups, Admin config, and items for live HTTP tests."""
+&gt;       managers, _ = Group.objects.get_or_create(name="managers")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\team\api\conftest.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+.venv\Lib\site-packages\django\db\models\manager.py:87: in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\django\db\models\query.py:1070: in get_or_create
+    return self.get(**kwargs), False
+           ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\django\db\models\query.py:718: in get
+    num = len(clone)
+          ^^^^^^^^^^
+.venv\Lib\site-packages\django\db\models\query.py:455: in __len__
+    self._fetch_all()
+.venv\Lib\site-packages\django\db\models\query.py:2287: in _fetch_all
+    self._result_cache = list(self._iterable_class(self))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\django\db\models\query.py:131: in __iter__
+    results = compiler.execute_sql(
+.venv\Lib\site-packages\django\db\models\sql\compiler.py:1641: in execute_sql
+    cursor = self.connection.cursor()
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = (&lt;DatabaseWrapper vendor='sqlite' alias='default'&gt;,), kwargs = {}
+
+    @wraps(func)
+    def inner(*args, **kwargs):
+        # Detect a running event loop in this thread.
+        try:
+            get_running_loop()
+        except RuntimeError:
+            pass
+        else:
+            if not os.environ.get("DJANGO_ALLOW_ASYNC_UNSAFE"):
+&gt;               raise SynchronousOnlyOperation(message)
+E               django.core.exceptions.SynchronousOnlyOperation: You cannot call this from an async context - use a thread or sync_to_async.
+
+.venv\Lib\site-packages\django\utils\asyncio.py:24: SynchronousOnlyOperation</error><error message="failed on teardown with &quot;django.core.exceptions.SynchronousOnlyOperation: You cannot call this from an async context - use a thread or sync_to_async.&quot;">request = &lt;SubRequest '_django_db_helper' for &lt;Function test_usability_wf02_keyboard_only_login_and_dispatch[chromium]&gt;&gt;
+django_db_setup = None
+django_db_blocker = &lt;pytest_django.plugin.DjangoDbBlocker object at 0x000002014A91C4A0&gt;
+
+    @pytest.fixture
+    def _django_db_helper(
+        request: pytest.FixtureRequest,
+        django_db_setup: None,  # noqa: ARG001
+        django_db_blocker: DjangoDbBlocker,
+    ) -&gt; Generator[None]:
+        if is_django_unittest(request):
+            yield
+            return
+    
+        from django import VERSION
+    
+        marker = request.node.get_closest_marker("django_db")
+        if marker:
+            (
+                transactional,
+                reset_sequences,
+                databases,
+                serialized_rollback,
+                available_apps,
+            ) = validate_django_db(marker)
+        else:
+            (
+                transactional,
+                reset_sequences,
+                databases,
+                serialized_rollback,
+                available_apps,
+            ) = False, False, None, False, None
+    
+        transactional = (
+            transactional
+            or reset_sequences
+            or ("transactional_db" in request.fixturenames or "live_server" in request.fixturenames)
+        )
+        reset_sequences = reset_sequences or ("django_db_reset_sequences" in request.fixturenames)
+        serialized_rollback = serialized_rollback or (
+            "django_db_serialized_rollback" in request.fixturenames
+        )
+    
+        with django_db_blocker.unblock():
+            import django.db
+            import django.test
+    
+            if transactional:
+                test_case_class = django.test.TransactionTestCase
+            else:
+                test_case_class = django.test.TestCase
+    
+            _reset_sequences = reset_sequences
+            _serialized_rollback = serialized_rollback
+            _databases = databases
+            _available_apps = available_apps
+    
+            class PytestDjangoTestCase(test_case_class):  # type: ignore[misc,valid-type]
+                reset_sequences = _reset_sequences
+                serialized_rollback = _serialized_rollback
+                if _databases is not None:
+                    databases = _databases
+                if _available_apps is not None:
+                    available_apps = _available_apps
+    
+                # For non-transactional tests, skip executing `django.test.TestCase`'s
+                # `setUpClass`/`tearDownClass`, only execute the super class ones.
+                #
+                # `TestCase`'s class setup manages the `setUpTestData`/class-level
+                # transaction functionality. We don't use it; instead we (will) offer
+                # our own alternatives. So it only adds overhead, and does some things
+                # which conflict with our (planned) functionality, particularly, it
+                # closes all database connections in `tearDownClass` which inhibits
+                # wrapping tests in higher-scoped transactions.
+                #
+                # It's possible a new version of Django will add some unrelated
+                # functionality to these methods, in which case skipping them completely
+                # would not be desirable. Let's cross that bridge when we get there...
+                if not transactional:
+    
+                    @classmethod
+                    def setUpClass(cls) -&gt; None:
+                        super(django.test.TestCase, cls).setUpClass()
+    
+                    @classmethod
+                    def tearDownClass(cls) -&gt; None:
+                        super(django.test.TestCase, cls).tearDownClass()
+    
+            PytestDjangoTestCase.setUpClass()
+    
+            test_case = PytestDjangoTestCase(methodName="__init__")
+            if VERSION &gt;= (6, 0):
+                pre_setup_ran_eagerly = PytestDjangoTestCase._pre_setup_ran_eagerly
+            else:
+                pre_setup_ran_eagerly = getattr(PytestDjangoTestCase, "_pre_setup_ran_eagerly", False)
+            if not pre_setup_ran_eagerly:
+                # For a TransactionTestCase, setUpClass() has already run _pre_setup() and set
+                # this flag to say so.
+                test_case._pre_setup()
+    
+            yield
+    
+&gt;           test_case._post_teardown()
+
+.venv\Lib\site-packages\pytest_django\fixtures.py:305: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+.venv\Lib\site-packages\django\test\testcases.py:1243: in _post_teardown
+    self._fixture_teardown()
+.venv\Lib\site-packages\django\test\testcases.py:1278: in _fixture_teardown
+    call_command(
+.venv\Lib\site-packages\django\core\management\__init__.py:195: in call_command
+    return command.execute(*args, **defaults)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\django\core\management\base.py:466: in execute
+    output = self.handle(*args, **options)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\django\core\management\commands\flush.py:52: in handle
+    sql_list = sql_flush(
+.venv\Lib\site-packages\django\core\management\sql.py:11: in sql_flush
+    tables = connection.introspection.django_table_names(
+.venv\Lib\site-packages\django\db\backends\base\introspection.py:122: in django_table_names
+    existing_tables = set(self.table_names(include_views=include_views))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\django\db\backends\base\introspection.py:68: in table_names
+    with self.connection.cursor() as cursor:
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = (&lt;DatabaseWrapper vendor='sqlite' alias='default'&gt;,), kwargs = {}
+
+    @wraps(func)
+    def inner(*args, **kwargs):
+        # Detect a running event loop in this thread.
+        try:
+            get_running_loop()
+        except RuntimeError:
+            pass
+        else:
+            if not os.environ.get("DJANGO_ALLOW_ASYNC_UNSAFE"):
+&gt;               raise SynchronousOnlyOperation(message)
+E               django.core.exceptions.SynchronousOnlyOperation: You cannot call this from an async context - use a thread or sync_to_async.
+
+.venv\Lib\site-packages\django\utils\asyncio.py:24: SynchronousOnlyOperation</error></testcase></testsuite></testsuites>

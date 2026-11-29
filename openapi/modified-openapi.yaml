@@ -1,0 +1,257 @@
+openapi: 3.0.3
+info:
+  title: Simpler Stock Management — Stock Transfer Module API (Modified Demo Spec)
+  version: 5.3.2-demo
+  description: >
+    Modified demonstration OpenAPI specification for Phase 8.4 (Specification Change
+    Demonstration). Two real schema constraints are modified relative to openapi/openapi.yaml:
+      1. TransferRequest.transfer_quantity.minimum changed from 1 to 2 (minimum batch size = 2)
+      2. ItemCreateRequest.sku.maxLength changed from 100 to 20 (and ItemCreateRequest.quantity.maximum from 10000 to 500)
+servers:
+  - url: http://127.0.0.1:8000
+    description: Local SQE test server
+
+components:
+  securitySchemes:
+    sessionAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
+  schemas:
+    TransferRequest:
+      type: object
+      required:
+        - sku
+        - transfer_quantity
+      properties:
+        sku:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: "^[A-Za-z0-9._-]+$"
+          example: "SKU-KB-001"
+        transfer_quantity:
+          type: integer
+          minimum: 2
+          maximum: 50
+          example: 5
+
+    CompleteTransferRequest:
+      type: object
+      required:
+        - sku
+        - quantity
+        - shop_user_id
+        - cancel
+      properties:
+        sku:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: "^[A-Za-z0-9._-]+$"
+          example: "SKU-KB-001"
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 50
+          example: 5
+        shop_user_id:
+          type: string
+          minLength: 1
+          maxLength: 150
+          example: "sqe_shop1"
+        cancel:
+          type: boolean
+          example: false
+
+    ItemCreateRequest:
+      type: object
+      required:
+        - sku
+        - description
+        - retail_price
+        - quantity
+      properties:
+        sku:
+          type: string
+          minLength: 1
+          maxLength: 20
+          pattern: "^[A-Za-z0-9._-]+$"
+          example: "SKU-NEW-100"
+        description:
+          type: string
+          minLength: 1
+          maxLength: 250
+          example: "Synthetic Test Item"
+        retail_price:
+          type: number
+          minimum: 0.0
+          maximum: 99999.99
+          example: 29.99
+        quantity:
+          type: integer
+          minimum: 0
+          maximum: 500
+          example: 10
+
+    EditLockRequest:
+      type: object
+      required:
+        - edit_lock_status
+      properties:
+        edit_lock_status:
+          type: boolean
+          example: false
+
+    DetailResponse:
+      type: object
+      properties:
+        detail:
+          type: string
+
+paths:
+  /api/transfer/:
+    post:
+      operationId: createOrAmendTransfer
+      summary: Request or amend a pending stock transfer (WF-01)
+      security:
+        - sessionAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransferRequest"
+      responses:
+        "200":
+          description: Transfer created or amended
+        "400":
+          description: Validation or business-rule error
+        "403":
+          description: Edit locked or user not in shop_users group
+        "404":
+          description: Item SKU not found
+
+  /api/submit-transfer-request/:
+    post:
+      operationId: submitTransferRequest
+      summary: Submit all pending transfers for current user (WF-01)
+      security:
+        - sessionAuth: []
+      responses:
+        "200":
+          description: Pending transfers marked ordered=True
+        "400":
+          description: No outstanding pending transfers
+        "403":
+          description: Warehouse maintenance mode active
+
+  /api/complete-transfer/:
+    post:
+      operationId: completeOrCancelTransfer
+      summary: Dispatch or cancel a stock transfer (WF-02)
+      security:
+        - sessionAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompleteTransferRequest"
+      responses:
+        "200":
+          description: Transfer dispatched or cancelled
+        "400":
+          description: Invalid quantity, unknown shop user, or insufficient stock
+        "403":
+          description: Unauthorized role or cross-user cancellation attempt
+        "404":
+          description: Item SKU not found
+
+  /api/items/:
+    get:
+      operationId: listItems
+      summary: List active warehouse stock items
+      security:
+        - sessionAuth: []
+      parameters:
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+        - name: ordering
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: ["sku", "-sku", "description", "-description", "quantity", "-quantity", "retail_price", "-retail_price"]
+      responses:
+        "200":
+          description: Paginated list of active items
+    post:
+      operationId: createItem
+      summary: Create or reactivate a warehouse stock item (managers only)
+      security:
+        - sessionAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ItemCreateRequest"
+      responses:
+        "201":
+          description: Item created
+        "400":
+          description: Validation error
+        "403":
+          description: Not in managers group
+
+  /api/shop_items/:
+    get:
+      operationId: listShopItems
+      summary: List shop stock items owned by authenticated user
+      security:
+        - sessionAuth: []
+      responses:
+        "200":
+          description: Paginated shop items
+
+  /api/transfer_items/:
+    get:
+      operationId: listTransferItems
+      summary: List transfers pending
+      security:
+        - sessionAuth: []
+      responses:
+        "200":
+          description: Paginated transfer items
+
+  /api/set_edit_lock_status/:
+    post:
+      operationId: setEditLockStatus
+      summary: Toggle warehouse maintenance edit lock
+      security:
+        - sessionAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EditLockRequest"
+      responses:
+        "200":
+          description: Edit lock updated
+
+  /api/get_edit_lock_status/:
+    get:
+      operationId: getEditLockStatus
+      summary: Read warehouse maintenance edit lock status
+      security:
+        - sessionAuth: []
+      responses:
+        "200":
+          description: Current edit_lock boolean

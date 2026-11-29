@@ -1,0 +1,1626 @@
+{
+  "spec_title": "Simpler Stock Management \u2014 Stock Transfer Module API (Modified Demo Spec)",
+  "spec_version": "5.3.2-demo",
+  "source_spec": "openapi/modified-openapi.yaml",
+  "endpoints": [
+    {
+      "operation_id": "createOrAmendTransfer",
+      "method": "POST",
+      "path": "/api/transfer/",
+      "baseline_payload": {
+        "sku": "SKU-KB-001",
+        "transfer_quantity": 5
+      },
+      "test_cases": [
+        {
+          "case_id": "createOrAmendTransfer__baseline_valid",
+          "target": "body",
+          "field": "*",
+          "technique": "EP",
+          "label": "valid_baseline",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "SKU-KB-001",
+            "transfer_quantity": 5
+          }
+        },
+        {
+          "case_id": "createOrAmendTransfer__sku__missing_required",
+          "target": "body",
+          "field": "sku",
+          "technique": "EP",
+          "label": "missing_required",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "transfer_quantity": 5
+          }
+        },
+        {
+          "case_id": "createOrAmendTransfer__sku__null_not_nullable",
+          "target": "body",
+          "field": "sku",
+          "technique": "EP",
+          "label": "null_not_nullable",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": null,
+            "transfer_quantity": 5
+          }
+        },
+        {
+          "case_id": "createOrAmendTransfer__sku__below_minLength",
+          "target": "body",
+          "field": "sku",
+          "technique": "BVA-3pt",
+          "label": "below_minLength",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "",
+            "transfer_quantity": 5
+          }
+        },
+        {
+          "case_id": "createOrAmendTransfer__sku__at_minLength",
+          "target": "body",
+          "field": "sku",
+          "technique": "BVA-3pt",
+          "label": "at_minLength",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "X",
+            "transfer_quantity": 5
+          }
+        },
+        {
+          "case_id": "createOrAmendTransfer__sku__above_minLength",
+          "target": "body",
+          "field": "sku",
+          "technique": "BVA-3pt",
+          "label": "above_minLength",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "XX",
+            "transfer_quantity": 5
+          }
+        },
+        {
+          "case_id": "createOrAmendTransfer__sku__below_maxLength",
+          "target": "body",
+          "field": "sku",
+          "technique": "BVA-3pt",
+          "label": "below_maxLength",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+            "transfer_quantity": 5
+          }
+        },
+        {
+          "case_id": "createOrAmendTransfer__sku__at_maxLength",
+          "target": "body",
+          "field": "sku",
+          "technique": "BVA-3pt",
+          "label": "at_maxLength",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+            "transfer_quantity": 5
+          }
+        },
+        {
+          "case_id": "createOrAmendTransfer__sku__above_maxLength",
+          "target": "body",
+          "field": "sku",
+          "technique": "BVA-3pt",
+          "label": "above_maxLength",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+            "transfer_quantity": 5
+          }
+        },
+        {
+          "case_id": "createOrAmendTransfer__sku__pattern_violation",
+          "target": "body",
+          "field": "sku",
+          "technique": "EP",
+          "label": "pattern_violation",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "INVALID SKU!@#$",
+            "transfer_quantity": 5
+          }
+        },
+        {
+          "case_id": "createOrAmendTransfer__transfer_quantity__missing_required",
+          "target": "body",
+          "field": "transfer_quantity",
+          "technique": "EP",
+          "label": "missing_required",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "SKU-KB-001"
+          }
+        },
+        {
+          "case_id": "createOrAmendTransfer__transfer_quantity__null_not_nullable",
+          "target": "body",
+          "field": "transfer_quantity",
+          "technique": "EP",
+          "label": "null_not_nullable",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "SKU-KB-001",
+            "transfer_quantity": null
+          }
+        },
+        {
+          "case_id": "createOrAmendTransfer__transfer_quantity__wrong_type_string",
+          "target": "body",
+          "field": "transfer_quantity",
+          "technique": "EP",
+          "label": "wrong_type_string",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "SKU-KB-001",
+            "transfer_quantity": "not_an_int"
+          }
+        },
+        {
+          "case_id": "createOrAmendTransfer__transfer_quantity__below_min",
+          "target": "body",
+          "field": "transfer_quantity",
+          "technique": "BVA-3pt",
+          "label": "below_min",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "SKU-KB-001",
+            "transfer_quantity": 1
+          }
+        },
+        {
+          "case_id": "createOrAmendTransfer__transfer_quantity__at_min",
+          "target": "body",
+          "field": "transfer_quantity",
+          "technique": "BVA-3pt",
+          "label": "at_min",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "SKU-KB-001",
+            "transfer_quantity": 2
+          }
+        },
+        {
+          "case_id": "createOrAmendTransfer__transfer_quantity__above_min",
+          "target": "body",
+          "field": "transfer_quantity",
+          "technique": "BVA-3pt",
+          "label": "above_min",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "SKU-KB-001",
+            "transfer_quantity": 3
+          }
+        },
+        {
+          "case_id": "createOrAmendTransfer__transfer_quantity__below_max",
+          "target": "body",
+          "field": "transfer_quantity",
+          "technique": "BVA-3pt",
+          "label": "below_max",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "SKU-KB-001",
+            "transfer_quantity": 49
+          }
+        },
+        {
+          "case_id": "createOrAmendTransfer__transfer_quantity__at_max",
+          "target": "body",
+          "field": "transfer_quantity",
+          "technique": "BVA-3pt",
+          "label": "at_max",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "SKU-KB-001",
+            "transfer_quantity": 50
+          }
+        },
+        {
+          "case_id": "createOrAmendTransfer__transfer_quantity__above_max",
+          "target": "body",
+          "field": "transfer_quantity",
+          "technique": "BVA-3pt",
+          "label": "above_max",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "SKU-KB-001",
+            "transfer_quantity": 51
+          }
+        }
+      ]
+    },
+    {
+      "operation_id": "submitTransferRequest",
+      "method": "POST",
+      "path": "/api/submit-transfer-request/",
+      "baseline_payload": null,
+      "test_cases": []
+    },
+    {
+      "operation_id": "completeOrCancelTransfer",
+      "method": "POST",
+      "path": "/api/complete-transfer/",
+      "baseline_payload": {
+        "sku": "SKU-KB-001",
+        "quantity": 5,
+        "shop_user_id": "sqe_shop1",
+        "cancel": false
+      },
+      "test_cases": [
+        {
+          "case_id": "completeOrCancelTransfer__baseline_valid",
+          "target": "body",
+          "field": "*",
+          "technique": "EP",
+          "label": "valid_baseline",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "SKU-KB-001",
+            "quantity": 5,
+            "shop_user_id": "sqe_shop1",
+            "cancel": false
+          }
+        },
+        {
+          "case_id": "completeOrCancelTransfer__sku__missing_required",
+          "target": "body",
+          "field": "sku",
+          "technique": "EP",
+          "label": "missing_required",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "quantity": 5,
+            "shop_user_id": "sqe_shop1",
+            "cancel": false
+          }
+        },
+        {
+          "case_id": "completeOrCancelTransfer__sku__null_not_nullable",
+          "target": "body",
+          "field": "sku",
+          "technique": "EP",
+          "label": "null_not_nullable",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": null,
+            "quantity": 5,
+            "shop_user_id": "sqe_shop1",
+            "cancel": false
+          }
+        },
+        {
+          "case_id": "completeOrCancelTransfer__sku__below_minLength",
+          "target": "body",
+          "field": "sku",
+          "technique": "BVA-3pt",
+          "label": "below_minLength",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "",
+            "quantity": 5,
+            "shop_user_id": "sqe_shop1",
+            "cancel": false
+          }
+        },
+        {
+          "case_id": "completeOrCancelTransfer__sku__at_minLength",
+          "target": "body",
+          "field": "sku",
+          "technique": "BVA-3pt",
+          "label": "at_minLength",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "X",
+            "quantity": 5,
+            "shop_user_id": "sqe_shop1",
+            "cancel": false
+          }
+        },
+        {
+          "case_id": "completeOrCancelTransfer__sku__above_minLength",
+          "target": "body",
+          "field": "sku",
+          "technique": "BVA-3pt",
+          "label": "above_minLength",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "XX",
+            "quantity": 5,
+            "shop_user_id": "sqe_shop1",
+            "cancel": false
+          }
+        },
+        {
+          "case_id": "completeOrCancelTransfer__sku__below_maxLength",
+          "target": "body",
+          "field": "sku",
+          "technique": "BVA-3pt",
+          "label": "below_maxLength",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+            "quantity": 5,
+            "shop_user_id": "sqe_shop1",
+            "cancel": false
+          }
+        },
+        {
+          "case_id": "completeOrCancelTransfer__sku__at_maxLength",
+          "target": "body",
+          "field": "sku",
+          "technique": "BVA-3pt",
+          "label": "at_maxLength",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+            "quantity": 5,
+            "shop_user_id": "sqe_shop1",
+            "cancel": false
+          }
+        },
+        {
+          "case_id": "completeOrCancelTransfer__sku__above_maxLength",
+          "target": "body",
+          "field": "sku",
+          "technique": "BVA-3pt",
+          "label": "above_maxLength",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+            "quantity": 5,
+            "shop_user_id": "sqe_shop1",
+            "cancel": false
+          }
+        },
+        {
+          "case_id": "completeOrCancelTransfer__sku__pattern_violation",
+          "target": "body",
+          "field": "sku",
+          "technique": "EP",
+          "label": "pattern_violation",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "INVALID SKU!@#$",
+            "quantity": 5,
+            "shop_user_id": "sqe_shop1",
+            "cancel": false
+          }
+        },
+        {
+          "case_id": "completeOrCancelTransfer__quantity__missing_required",
+          "target": "body",
+          "field": "quantity",
+          "technique": "EP",
+          "label": "missing_required",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "SKU-KB-001",
+            "shop_user_id": "sqe_shop1",
+            "cancel": false
+          }
+        },
+        {
+          "case_id": "completeOrCancelTransfer__quantity__null_not_nullable",
+          "target": "body",
+          "field": "quantity",
+          "technique": "EP",
+          "label": "null_not_nullable",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "SKU-KB-001",
+            "quantity": null,
+            "shop_user_id": "sqe_shop1",
+            "cancel": false
+          }
+        },
+        {
+          "case_id": "completeOrCancelTransfer__quantity__wrong_type_string",
+          "target": "body",
+          "field": "quantity",
+          "technique": "EP",
+          "label": "wrong_type_string",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "SKU-KB-001",
+            "quantity": "not_an_int",
+            "shop_user_id": "sqe_shop1",
+            "cancel": false
+          }
+        },
+        {
+          "case_id": "completeOrCancelTransfer__quantity__below_min",
+          "target": "body",
+          "field": "quantity",
+          "technique": "BVA-3pt",
+          "label": "below_min",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "SKU-KB-001",
+            "quantity": 0,
+            "shop_user_id": "sqe_shop1",
+            "cancel": false
+          }
+        },
+        {
+          "case_id": "completeOrCancelTransfer__quantity__at_min",
+          "target": "body",
+          "field": "quantity",
+          "technique": "BVA-3pt",
+          "label": "at_min",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "SKU-KB-001",
+            "quantity": 1,
+            "shop_user_id": "sqe_shop1",
+            "cancel": false
+          }
+        },
+        {
+          "case_id": "completeOrCancelTransfer__quantity__above_min",
+          "target": "body",
+          "field": "quantity",
+          "technique": "BVA-3pt",
+          "label": "above_min",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "SKU-KB-001",
+            "quantity": 2,
+            "shop_user_id": "sqe_shop1",
+            "cancel": false
+          }
+        },
+        {
+          "case_id": "completeOrCancelTransfer__quantity__below_max",
+          "target": "body",
+          "field": "quantity",
+          "technique": "BVA-3pt",
+          "label": "below_max",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "SKU-KB-001",
+            "quantity": 49,
+            "shop_user_id": "sqe_shop1",
+            "cancel": false
+          }
+        },
+        {
+          "case_id": "completeOrCancelTransfer__quantity__at_max",
+          "target": "body",
+          "field": "quantity",
+          "technique": "BVA-3pt",
+          "label": "at_max",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "SKU-KB-001",
+            "quantity": 50,
+            "shop_user_id": "sqe_shop1",
+            "cancel": false
+          }
+        },
+        {
+          "case_id": "completeOrCancelTransfer__quantity__above_max",
+          "target": "body",
+          "field": "quantity",
+          "technique": "BVA-3pt",
+          "label": "above_max",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "SKU-KB-001",
+            "quantity": 51,
+            "shop_user_id": "sqe_shop1",
+            "cancel": false
+          }
+        },
+        {
+          "case_id": "completeOrCancelTransfer__shop_user_id__missing_required",
+          "target": "body",
+          "field": "shop_user_id",
+          "technique": "EP",
+          "label": "missing_required",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "SKU-KB-001",
+            "quantity": 5,
+            "cancel": false
+          }
+        },
+        {
+          "case_id": "completeOrCancelTransfer__shop_user_id__null_not_nullable",
+          "target": "body",
+          "field": "shop_user_id",
+          "technique": "EP",
+          "label": "null_not_nullable",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "SKU-KB-001",
+            "quantity": 5,
+            "shop_user_id": null,
+            "cancel": false
+          }
+        },
+        {
+          "case_id": "completeOrCancelTransfer__shop_user_id__below_minLength",
+          "target": "body",
+          "field": "shop_user_id",
+          "technique": "BVA-3pt",
+          "label": "below_minLength",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "SKU-KB-001",
+            "quantity": 5,
+            "shop_user_id": "",
+            "cancel": false
+          }
+        },
+        {
+          "case_id": "completeOrCancelTransfer__shop_user_id__at_minLength",
+          "target": "body",
+          "field": "shop_user_id",
+          "technique": "BVA-3pt",
+          "label": "at_minLength",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "SKU-KB-001",
+            "quantity": 5,
+            "shop_user_id": "X",
+            "cancel": false
+          }
+        },
+        {
+          "case_id": "completeOrCancelTransfer__shop_user_id__above_minLength",
+          "target": "body",
+          "field": "shop_user_id",
+          "technique": "BVA-3pt",
+          "label": "above_minLength",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "SKU-KB-001",
+            "quantity": 5,
+            "shop_user_id": "XX",
+            "cancel": false
+          }
+        },
+        {
+          "case_id": "completeOrCancelTransfer__shop_user_id__below_maxLength",
+          "target": "body",
+          "field": "shop_user_id",
+          "technique": "BVA-3pt",
+          "label": "below_maxLength",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "SKU-KB-001",
+            "quantity": 5,
+            "shop_user_id": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+            "cancel": false
+          }
+        },
+        {
+          "case_id": "completeOrCancelTransfer__shop_user_id__at_maxLength",
+          "target": "body",
+          "field": "shop_user_id",
+          "technique": "BVA-3pt",
+          "label": "at_maxLength",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "SKU-KB-001",
+            "quantity": 5,
+            "shop_user_id": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+            "cancel": false
+          }
+        },
+        {
+          "case_id": "completeOrCancelTransfer__shop_user_id__above_maxLength",
+          "target": "body",
+          "field": "shop_user_id",
+          "technique": "BVA-3pt",
+          "label": "above_maxLength",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "SKU-KB-001",
+            "quantity": 5,
+            "shop_user_id": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+            "cancel": false
+          }
+        },
+        {
+          "case_id": "completeOrCancelTransfer__cancel__missing_required",
+          "target": "body",
+          "field": "cancel",
+          "technique": "EP",
+          "label": "missing_required",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "SKU-KB-001",
+            "quantity": 5,
+            "shop_user_id": "sqe_shop1"
+          }
+        },
+        {
+          "case_id": "completeOrCancelTransfer__cancel__null_not_nullable",
+          "target": "body",
+          "field": "cancel",
+          "technique": "EP",
+          "label": "null_not_nullable",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "SKU-KB-001",
+            "quantity": 5,
+            "shop_user_id": "sqe_shop1",
+            "cancel": null
+          }
+        },
+        {
+          "case_id": "completeOrCancelTransfer__cancel__bool_true",
+          "target": "body",
+          "field": "cancel",
+          "technique": "EP",
+          "label": "bool_true",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "SKU-KB-001",
+            "quantity": 5,
+            "shop_user_id": "sqe_shop1",
+            "cancel": true
+          }
+        },
+        {
+          "case_id": "completeOrCancelTransfer__cancel__bool_false",
+          "target": "body",
+          "field": "cancel",
+          "technique": "EP",
+          "label": "bool_false",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "SKU-KB-001",
+            "quantity": 5,
+            "shop_user_id": "sqe_shop1",
+            "cancel": false
+          }
+        },
+        {
+          "case_id": "completeOrCancelTransfer__cancel__wrong_type_int",
+          "target": "body",
+          "field": "cancel",
+          "technique": "EP",
+          "label": "wrong_type_int",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "SKU-KB-001",
+            "quantity": 5,
+            "shop_user_id": "sqe_shop1",
+            "cancel": 12345
+          }
+        }
+      ]
+    },
+    {
+      "operation_id": "listItems",
+      "method": "GET",
+      "path": "/api/items/",
+      "baseline_payload": null,
+      "test_cases": [
+        {
+          "case_id": "listItems__query_search__null_not_nullable",
+          "target": "query",
+          "field": "search",
+          "technique": "EP",
+          "label": "null_not_nullable",
+          "valid": false,
+          "expected_category": "validation_error",
+          "query_params": {
+            "search": null
+          }
+        },
+        {
+          "case_id": "listItems__query_search__below_minLength",
+          "target": "query",
+          "field": "search",
+          "technique": "BVA-3pt",
+          "label": "below_minLength",
+          "valid": false,
+          "expected_category": "validation_error",
+          "query_params": {
+            "search": ""
+          }
+        },
+        {
+          "case_id": "listItems__query_search__at_minLength",
+          "target": "query",
+          "field": "search",
+          "technique": "BVA-3pt",
+          "label": "at_minLength",
+          "valid": true,
+          "expected_category": "valid",
+          "query_params": {
+            "search": "X"
+          }
+        },
+        {
+          "case_id": "listItems__query_search__above_minLength",
+          "target": "query",
+          "field": "search",
+          "technique": "BVA-3pt",
+          "label": "above_minLength",
+          "valid": true,
+          "expected_category": "valid",
+          "query_params": {
+            "search": "XX"
+          }
+        },
+        {
+          "case_id": "listItems__query_search__below_maxLength",
+          "target": "query",
+          "field": "search",
+          "technique": "BVA-3pt",
+          "label": "below_maxLength",
+          "valid": true,
+          "expected_category": "valid",
+          "query_params": {
+            "search": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+          }
+        },
+        {
+          "case_id": "listItems__query_search__at_maxLength",
+          "target": "query",
+          "field": "search",
+          "technique": "BVA-3pt",
+          "label": "at_maxLength",
+          "valid": true,
+          "expected_category": "valid",
+          "query_params": {
+            "search": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+          }
+        },
+        {
+          "case_id": "listItems__query_search__above_maxLength",
+          "target": "query",
+          "field": "search",
+          "technique": "BVA-3pt",
+          "label": "above_maxLength",
+          "valid": false,
+          "expected_category": "validation_error",
+          "query_params": {
+            "search": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+          }
+        },
+        {
+          "case_id": "listItems__query_ordering__null_not_nullable",
+          "target": "query",
+          "field": "ordering",
+          "technique": "EP",
+          "label": "null_not_nullable",
+          "valid": false,
+          "expected_category": "validation_error",
+          "query_params": {
+            "ordering": null
+          }
+        },
+        {
+          "case_id": "listItems__query_ordering__enum_valid_0",
+          "target": "query",
+          "field": "ordering",
+          "technique": "EP",
+          "label": "enum_valid_0",
+          "valid": true,
+          "expected_category": "valid",
+          "query_params": {
+            "ordering": "sku"
+          }
+        },
+        {
+          "case_id": "listItems__query_ordering__enum_valid_1",
+          "target": "query",
+          "field": "ordering",
+          "technique": "EP",
+          "label": "enum_valid_1",
+          "valid": true,
+          "expected_category": "valid",
+          "query_params": {
+            "ordering": "-sku"
+          }
+        },
+        {
+          "case_id": "listItems__query_ordering__enum_valid_2",
+          "target": "query",
+          "field": "ordering",
+          "technique": "EP",
+          "label": "enum_valid_2",
+          "valid": true,
+          "expected_category": "valid",
+          "query_params": {
+            "ordering": "description"
+          }
+        },
+        {
+          "case_id": "listItems__query_ordering__enum_valid_3",
+          "target": "query",
+          "field": "ordering",
+          "technique": "EP",
+          "label": "enum_valid_3",
+          "valid": true,
+          "expected_category": "valid",
+          "query_params": {
+            "ordering": "-description"
+          }
+        },
+        {
+          "case_id": "listItems__query_ordering__enum_valid_4",
+          "target": "query",
+          "field": "ordering",
+          "technique": "EP",
+          "label": "enum_valid_4",
+          "valid": true,
+          "expected_category": "valid",
+          "query_params": {
+            "ordering": "quantity"
+          }
+        },
+        {
+          "case_id": "listItems__query_ordering__enum_valid_5",
+          "target": "query",
+          "field": "ordering",
+          "technique": "EP",
+          "label": "enum_valid_5",
+          "valid": true,
+          "expected_category": "valid",
+          "query_params": {
+            "ordering": "-quantity"
+          }
+        },
+        {
+          "case_id": "listItems__query_ordering__enum_valid_6",
+          "target": "query",
+          "field": "ordering",
+          "technique": "EP",
+          "label": "enum_valid_6",
+          "valid": true,
+          "expected_category": "valid",
+          "query_params": {
+            "ordering": "retail_price"
+          }
+        },
+        {
+          "case_id": "listItems__query_ordering__enum_valid_7",
+          "target": "query",
+          "field": "ordering",
+          "technique": "EP",
+          "label": "enum_valid_7",
+          "valid": true,
+          "expected_category": "valid",
+          "query_params": {
+            "ordering": "-retail_price"
+          }
+        },
+        {
+          "case_id": "listItems__query_ordering__enum_invalid",
+          "target": "query",
+          "field": "ordering",
+          "technique": "EP",
+          "label": "enum_invalid",
+          "valid": false,
+          "expected_category": "validation_error",
+          "query_params": {
+            "ordering": "__INVALID_ENUM_VALUE__"
+          }
+        }
+      ]
+    },
+    {
+      "operation_id": "createItem",
+      "method": "POST",
+      "path": "/api/items/",
+      "baseline_payload": {
+        "sku": "SKU-NEW-100",
+        "description": "Synthetic Test Item",
+        "retail_price": 29.99,
+        "quantity": 10
+      },
+      "test_cases": [
+        {
+          "case_id": "createItem__baseline_valid",
+          "target": "body",
+          "field": "*",
+          "technique": "EP",
+          "label": "valid_baseline",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "SKU-NEW-100",
+            "description": "Synthetic Test Item",
+            "retail_price": 29.99,
+            "quantity": 10
+          }
+        },
+        {
+          "case_id": "createItem__sku__missing_required",
+          "target": "body",
+          "field": "sku",
+          "technique": "EP",
+          "label": "missing_required",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "description": "Synthetic Test Item",
+            "retail_price": 29.99,
+            "quantity": 10
+          }
+        },
+        {
+          "case_id": "createItem__sku__null_not_nullable",
+          "target": "body",
+          "field": "sku",
+          "technique": "EP",
+          "label": "null_not_nullable",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": null,
+            "description": "Synthetic Test Item",
+            "retail_price": 29.99,
+            "quantity": 10
+          }
+        },
+        {
+          "case_id": "createItem__sku__below_minLength",
+          "target": "body",
+          "field": "sku",
+          "technique": "BVA-3pt",
+          "label": "below_minLength",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "",
+            "description": "Synthetic Test Item",
+            "retail_price": 29.99,
+            "quantity": 10
+          }
+        },
+        {
+          "case_id": "createItem__sku__at_minLength",
+          "target": "body",
+          "field": "sku",
+          "technique": "BVA-3pt",
+          "label": "at_minLength",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "X",
+            "description": "Synthetic Test Item",
+            "retail_price": 29.99,
+            "quantity": 10
+          }
+        },
+        {
+          "case_id": "createItem__sku__above_minLength",
+          "target": "body",
+          "field": "sku",
+          "technique": "BVA-3pt",
+          "label": "above_minLength",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "XX",
+            "description": "Synthetic Test Item",
+            "retail_price": 29.99,
+            "quantity": 10
+          }
+        },
+        {
+          "case_id": "createItem__sku__below_maxLength",
+          "target": "body",
+          "field": "sku",
+          "technique": "BVA-3pt",
+          "label": "below_maxLength",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "XXXXXXXXXXXXXXXXXXX",
+            "description": "Synthetic Test Item",
+            "retail_price": 29.99,
+            "quantity": 10
+          }
+        },
+        {
+          "case_id": "createItem__sku__at_maxLength",
+          "target": "body",
+          "field": "sku",
+          "technique": "BVA-3pt",
+          "label": "at_maxLength",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "XXXXXXXXXXXXXXXXXXXX",
+            "description": "Synthetic Test Item",
+            "retail_price": 29.99,
+            "quantity": 10
+          }
+        },
+        {
+          "case_id": "createItem__sku__above_maxLength",
+          "target": "body",
+          "field": "sku",
+          "technique": "BVA-3pt",
+          "label": "above_maxLength",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "XXXXXXXXXXXXXXXXXXXXX",
+            "description": "Synthetic Test Item",
+            "retail_price": 29.99,
+            "quantity": 10
+          }
+        },
+        {
+          "case_id": "createItem__sku__pattern_violation",
+          "target": "body",
+          "field": "sku",
+          "technique": "EP",
+          "label": "pattern_violation",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "INVALID SKU!@#$",
+            "description": "Synthetic Test Item",
+            "retail_price": 29.99,
+            "quantity": 10
+          }
+        },
+        {
+          "case_id": "createItem__description__missing_required",
+          "target": "body",
+          "field": "description",
+          "technique": "EP",
+          "label": "missing_required",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "SKU-NEW-100",
+            "retail_price": 29.99,
+            "quantity": 10
+          }
+        },
+        {
+          "case_id": "createItem__description__null_not_nullable",
+          "target": "body",
+          "field": "description",
+          "technique": "EP",
+          "label": "null_not_nullable",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "SKU-NEW-100",
+            "description": null,
+            "retail_price": 29.99,
+            "quantity": 10
+          }
+        },
+        {
+          "case_id": "createItem__description__below_minLength",
+          "target": "body",
+          "field": "description",
+          "technique": "BVA-3pt",
+          "label": "below_minLength",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "SKU-NEW-100",
+            "description": "",
+            "retail_price": 29.99,
+            "quantity": 10
+          }
+        },
+        {
+          "case_id": "createItem__description__at_minLength",
+          "target": "body",
+          "field": "description",
+          "technique": "BVA-3pt",
+          "label": "at_minLength",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "SKU-NEW-100",
+            "description": "X",
+            "retail_price": 29.99,
+            "quantity": 10
+          }
+        },
+        {
+          "case_id": "createItem__description__above_minLength",
+          "target": "body",
+          "field": "description",
+          "technique": "BVA-3pt",
+          "label": "above_minLength",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "SKU-NEW-100",
+            "description": "XX",
+            "retail_price": 29.99,
+            "quantity": 10
+          }
+        },
+        {
+          "case_id": "createItem__description__below_maxLength",
+          "target": "body",
+          "field": "description",
+          "technique": "BVA-3pt",
+          "label": "below_maxLength",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "SKU-NEW-100",
+            "description": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+            "retail_price": 29.99,
+            "quantity": 10
+          }
+        },
+        {
+          "case_id": "createItem__description__at_maxLength",
+          "target": "body",
+          "field": "description",
+          "technique": "BVA-3pt",
+          "label": "at_maxLength",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "SKU-NEW-100",
+            "description": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+            "retail_price": 29.99,
+            "quantity": 10
+          }
+        },
+        {
+          "case_id": "createItem__description__above_maxLength",
+          "target": "body",
+          "field": "description",
+          "technique": "BVA-3pt",
+          "label": "above_maxLength",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "SKU-NEW-100",
+            "description": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+            "retail_price": 29.99,
+            "quantity": 10
+          }
+        },
+        {
+          "case_id": "createItem__retail_price__missing_required",
+          "target": "body",
+          "field": "retail_price",
+          "technique": "EP",
+          "label": "missing_required",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "SKU-NEW-100",
+            "description": "Synthetic Test Item",
+            "quantity": 10
+          }
+        },
+        {
+          "case_id": "createItem__retail_price__null_not_nullable",
+          "target": "body",
+          "field": "retail_price",
+          "technique": "EP",
+          "label": "null_not_nullable",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "SKU-NEW-100",
+            "description": "Synthetic Test Item",
+            "retail_price": null,
+            "quantity": 10
+          }
+        },
+        {
+          "case_id": "createItem__retail_price__wrong_type_string",
+          "target": "body",
+          "field": "retail_price",
+          "technique": "EP",
+          "label": "wrong_type_string",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "SKU-NEW-100",
+            "description": "Synthetic Test Item",
+            "retail_price": "not_a_number",
+            "quantity": 10
+          }
+        },
+        {
+          "case_id": "createItem__retail_price__below_min",
+          "target": "body",
+          "field": "retail_price",
+          "technique": "BVA-3pt",
+          "label": "below_min",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "SKU-NEW-100",
+            "description": "Synthetic Test Item",
+            "retail_price": -0.01,
+            "quantity": 10
+          }
+        },
+        {
+          "case_id": "createItem__retail_price__at_min",
+          "target": "body",
+          "field": "retail_price",
+          "technique": "BVA-3pt",
+          "label": "at_min",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "SKU-NEW-100",
+            "description": "Synthetic Test Item",
+            "retail_price": 0.0,
+            "quantity": 10
+          }
+        },
+        {
+          "case_id": "createItem__retail_price__above_min",
+          "target": "body",
+          "field": "retail_price",
+          "technique": "BVA-3pt",
+          "label": "above_min",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "SKU-NEW-100",
+            "description": "Synthetic Test Item",
+            "retail_price": 0.01,
+            "quantity": 10
+          }
+        },
+        {
+          "case_id": "createItem__retail_price__below_max",
+          "target": "body",
+          "field": "retail_price",
+          "technique": "BVA-3pt",
+          "label": "below_max",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "SKU-NEW-100",
+            "description": "Synthetic Test Item",
+            "retail_price": 99999.98,
+            "quantity": 10
+          }
+        },
+        {
+          "case_id": "createItem__retail_price__at_max",
+          "target": "body",
+          "field": "retail_price",
+          "technique": "BVA-3pt",
+          "label": "at_max",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "SKU-NEW-100",
+            "description": "Synthetic Test Item",
+            "retail_price": 99999.99,
+            "quantity": 10
+          }
+        },
+        {
+          "case_id": "createItem__retail_price__above_max",
+          "target": "body",
+          "field": "retail_price",
+          "technique": "BVA-3pt",
+          "label": "above_max",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "SKU-NEW-100",
+            "description": "Synthetic Test Item",
+            "retail_price": 100000.0,
+            "quantity": 10
+          }
+        },
+        {
+          "case_id": "createItem__quantity__missing_required",
+          "target": "body",
+          "field": "quantity",
+          "technique": "EP",
+          "label": "missing_required",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "SKU-NEW-100",
+            "description": "Synthetic Test Item",
+            "retail_price": 29.99
+          }
+        },
+        {
+          "case_id": "createItem__quantity__null_not_nullable",
+          "target": "body",
+          "field": "quantity",
+          "technique": "EP",
+          "label": "null_not_nullable",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "SKU-NEW-100",
+            "description": "Synthetic Test Item",
+            "retail_price": 29.99,
+            "quantity": null
+          }
+        },
+        {
+          "case_id": "createItem__quantity__wrong_type_string",
+          "target": "body",
+          "field": "quantity",
+          "technique": "EP",
+          "label": "wrong_type_string",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "SKU-NEW-100",
+            "description": "Synthetic Test Item",
+            "retail_price": 29.99,
+            "quantity": "not_an_int"
+          }
+        },
+        {
+          "case_id": "createItem__quantity__below_min",
+          "target": "body",
+          "field": "quantity",
+          "technique": "BVA-3pt",
+          "label": "below_min",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "SKU-NEW-100",
+            "description": "Synthetic Test Item",
+            "retail_price": 29.99,
+            "quantity": -1
+          }
+        },
+        {
+          "case_id": "createItem__quantity__at_min",
+          "target": "body",
+          "field": "quantity",
+          "technique": "BVA-3pt",
+          "label": "at_min",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "SKU-NEW-100",
+            "description": "Synthetic Test Item",
+            "retail_price": 29.99,
+            "quantity": 0
+          }
+        },
+        {
+          "case_id": "createItem__quantity__above_min",
+          "target": "body",
+          "field": "quantity",
+          "technique": "BVA-3pt",
+          "label": "above_min",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "SKU-NEW-100",
+            "description": "Synthetic Test Item",
+            "retail_price": 29.99,
+            "quantity": 1
+          }
+        },
+        {
+          "case_id": "createItem__quantity__below_max",
+          "target": "body",
+          "field": "quantity",
+          "technique": "BVA-3pt",
+          "label": "below_max",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "SKU-NEW-100",
+            "description": "Synthetic Test Item",
+            "retail_price": 29.99,
+            "quantity": 499
+          }
+        },
+        {
+          "case_id": "createItem__quantity__at_max",
+          "target": "body",
+          "field": "quantity",
+          "technique": "BVA-3pt",
+          "label": "at_max",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "sku": "SKU-NEW-100",
+            "description": "Synthetic Test Item",
+            "retail_price": 29.99,
+            "quantity": 500
+          }
+        },
+        {
+          "case_id": "createItem__quantity__above_max",
+          "target": "body",
+          "field": "quantity",
+          "technique": "BVA-3pt",
+          "label": "above_max",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "sku": "SKU-NEW-100",
+            "description": "Synthetic Test Item",
+            "retail_price": 29.99,
+            "quantity": 501
+          }
+        }
+      ]
+    },
+    {
+      "operation_id": "listShopItems",
+      "method": "GET",
+      "path": "/api/shop_items/",
+      "baseline_payload": null,
+      "test_cases": []
+    },
+    {
+      "operation_id": "listTransferItems",
+      "method": "GET",
+      "path": "/api/transfer_items/",
+      "baseline_payload": null,
+      "test_cases": []
+    },
+    {
+      "operation_id": "setEditLockStatus",
+      "method": "POST",
+      "path": "/api/set_edit_lock_status/",
+      "baseline_payload": {
+        "edit_lock_status": false
+      },
+      "test_cases": [
+        {
+          "case_id": "setEditLockStatus__baseline_valid",
+          "target": "body",
+          "field": "*",
+          "technique": "EP",
+          "label": "valid_baseline",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "edit_lock_status": false
+          }
+        },
+        {
+          "case_id": "setEditLockStatus__edit_lock_status__missing_required",
+          "target": "body",
+          "field": "edit_lock_status",
+          "technique": "EP",
+          "label": "missing_required",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {}
+        },
+        {
+          "case_id": "setEditLockStatus__edit_lock_status__null_not_nullable",
+          "target": "body",
+          "field": "edit_lock_status",
+          "technique": "EP",
+          "label": "null_not_nullable",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "edit_lock_status": null
+          }
+        },
+        {
+          "case_id": "setEditLockStatus__edit_lock_status__bool_true",
+          "target": "body",
+          "field": "edit_lock_status",
+          "technique": "EP",
+          "label": "bool_true",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "edit_lock_status": true
+          }
+        },
+        {
+          "case_id": "setEditLockStatus__edit_lock_status__bool_false",
+          "target": "body",
+          "field": "edit_lock_status",
+          "technique": "EP",
+          "label": "bool_false",
+          "valid": true,
+          "expected_category": "valid",
+          "payload": {
+            "edit_lock_status": false
+          }
+        },
+        {
+          "case_id": "setEditLockStatus__edit_lock_status__wrong_type_int",
+          "target": "body",
+          "field": "edit_lock_status",
+          "technique": "EP",
+          "label": "wrong_type_int",
+          "valid": false,
+          "expected_category": "validation_error",
+          "payload": {
+            "edit_lock_status": 12345
+          }
+        }
+      ]
+    },
+    {
+      "operation_id": "getEditLockStatus",
+      "method": "GET",
+      "path": "/api/get_edit_lock_status/",
+      "baseline_payload": null,
+      "test_cases": []
+    }
+  ],
+  "summary": {
+    "total_cases": 110,
+    "valid_cases": 56,
+    "invalid_cases": 54
+  }
+}
