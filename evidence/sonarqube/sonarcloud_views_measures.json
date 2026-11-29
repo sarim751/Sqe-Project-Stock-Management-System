@@ -1,0 +1,55 @@
+{
+  "component": {
+    "id": "AaIoaGZ1SNLRTlR8tTTu",
+    "key": "sarim751_Sqe-Project-Stock-Management-System:stock_manager/views.py",
+    "name": "views.py",
+    "qualifier": "FIL",
+    "path": "stock_manager/views.py",
+    "language": "py",
+    "measures": [
+      {
+        "metric": "coverage",
+        "value": "99.5",
+        "bestValue": false
+      },
+      {
+        "metric": "bugs",
+        "value": "0",
+        "bestValue": true
+      },
+      {
+        "metric": "complexity",
+        "value": "73"
+      },
+      {
+        "metric": "code_smells",
+        "value": "0",
+        "bestValue": true
+      },
+      {
+        "metric": "branch_coverage",
+        "value": "99.0",
+        "bestValue": false
+      },
+      {
+        "metric": "cognitive_complexity",
+        "value": "129",
+        "bestValue": false
+      },
+      {
+        "metric": "ncloc",
+        "value": "465"
+      },
+      {
+        "metric": "vulnerabilities",
+        "value": "1",
+        "bestValue": false
+      },
+      {
+        "metric": "line_coverage",
+        "value": "99.7",
+        "bestValue": false
+      }
+    ]
+  }
+}
