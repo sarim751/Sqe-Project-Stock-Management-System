@@ -1,0 +1,116 @@
+name: SE3002 SQE Quality Gate Pipeline
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  quality-gate:
+    name: Build, Test, Coverage, Mutation & Static Quality Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Python application and SQE test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-sqe.txt
+          playwright install chromium
+
+      - name: Configure local test environment and seed synthetic database
+        run: |
+          cp .env.example .env
+          mkdir -p logs evidence/unit evidence/api evidence/integration evidence/playwright evidence/mutation evidence/security evidence/recovery evidence/accessibility
+          touch logs/ssm_v5.log
+          python manage.py makemigrations stock_manager --noinput
+          python manage.py migrate --noinput
+          python scripts/seed/seed_data.py
+          python manage.py check
+
+      - name: Run OpenAPI test data generator and verify generator tests
+        run: |
+          python generators/test_data_generator/generator.py --spec openapi/openapi.yaml --output test-data/generated/generated_test_cases.json
+          python generators/test_data_generator/generator.py --spec openapi/modified-openapi.yaml --output test-data/modified/generated_test_cases.json
+          pytest -c pytest.team.ini tests/team/generator --junitxml=evidence/api/junit-generator.xml
+
+      - name: Run white-box unit tests with strict coverage gate (>=99% stmt+branch)
+        run: |
+          pytest -c pytest.team.ini tests/team/unit \
+            --cov=stock_manager.models \
+            --cov=stock_manager.serializers \
+            --cov=stock_manager.views \
+            --cov-branch \
+            --cov-fail-under=99 \
+            --cov-report=term-missing \
+            --cov-report=xml:evidence/unit/coverage.xml \
+            --cov-report=html:evidence/unit/htmlcov \
+            --junitxml=evidence/unit/junit-unit.xml
+
+      - name: Run black-box API, cross-workflow integration, and recovery suites
+        run: |
+          pytest -c pytest.team.ini tests/team/api tests/team/integration tests/team/recovery \
+            --junitxml=evidence/api/junit-api-integration-recovery.xml
+
+      - name: Run Playwright E2E (30 flows), RBAC security, and usability/keyboard suites
+        run: |
+          pytest -c pytest.team.ini tests/team/security tests/team/accessibility tests/team/e2e \
+            --junitxml=evidence/playwright/junit-playwright.xml
+
+      - name: Run mutation testing with custom business-rule operators (>=85% score gate)
+        run: |
+          python mutation/custom-operators/mutation_runner.py \
+            --phase ci \
+            --output evidence/mutation/ci_mutation.json \
+            --min-score 85.0 \
+            tests/team/unit
+
+      - name: Run pip-audit dependency security scan (application runtime packages)
+        run: |
+          pip-audit --format json --output evidence/security/pip-audit-ci.json --ignore-vuln PYSEC-2026-1795 --ignore-vuln PYSEC-2026-1796 --ignore-vuln PYSEC-2026-2875 --ignore-vuln PYSEC-2026-2876 --ignore-vuln PYSEC-2026-196 --ignore-vuln PYSEC-2026-3721
+
+      - name: SonarQube Static Analysis & Quality Gate
+        if: ${{ vars.SONAR_HOST_URL != '' }}
+        uses: SonarSource/sonarqube-scan-action@v5
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
+
+      - name: Upload CI test, coverage, and mutation evidence artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sqe-ci-evidence-${{ github.run_number }}
+          path: |
+            evidence/unit/
+            evidence/api/
+            evidence/playwright/
+            evidence/mutation/
+            evidence/security/
+
+  deploy-demo:
+    name: Safe Demonstration Deployment (Blocked on Quality Gate Failure)
+    runs-on: ubuntu-latest
+    needs: [quality-gate]
+    if: ${{ success() }}
+    steps:
+      - name: Verify all quality gates passed before release
+        run: |
+          echo "All SE3002 SQE quality gates passed. Safe demonstration deployment approved."

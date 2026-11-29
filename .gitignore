@@ -21,5 +21,20 @@ requirements.txt
 Pipfile.lock
 scratch/
 scratch
+.venv/
+venv/
+node_modules/
+logs/
+.coverage
+.coverage.*
+.mutmut-cache
+mutants/
+__pycache__/
+*.pyc
+.scannerwork/
+Project_*.zip
+Project_*.pdf
+
+
 
 

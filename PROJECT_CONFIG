@@ -1,0 +1,62 @@
+# Centralized Project Configuration — SE3002 Software Quality Engineering
+
+course_code: SE3002
+course_name: Software Quality Engineering
+semester: Fall 2026
+university: FAST (NUCES) - Islamabad
+section: SE-5A
+instructor: Dr. Atif Jilani
+submission_deadline: Sunday 29 November, 2026
+project_title: Automated Testing of an Open-Source Management Information System
+total_marks: 120
+
+group:
+  size: 3
+  min_use_cases: 6
+  members:
+    - id: Member 1
+      name: Muhammad Sarim Saeed
+      roll_number: 24I-3069
+      github_account: sarim751
+      primary_area: Static analysis, SonarQube, White-box unit testing, MCC, MC/DC, Mutation testing, CI quality gates
+      use_cases: [UC-01, UC-02]
+    - id: Member 2
+      name: Abdullah Mohzar
+      roll_number: 24I-3124
+      primary_area: API testing, Integration testing, EP, 3-point BVA, Decision tables, State transition testing, OpenAPI specification, Automated test data generation
+      use_cases: [UC-03, UC-04]
+    - id: Member 3
+      name: Taaha Urfan
+      roll_number: 24I-3083
+      primary_area: Use case specification, Playwright E2E automation, Usability testing, Accessibility evaluation, Defensive security assessment, Performance testing, Failure and recovery testing
+      use_cases: [UC-05, UC-06]
+  shared_area: Test management (Test Plan, Estimation, Risk Register, Traceability Matrix, Defect Management, Weekly Progress, GQM, Test Completion Report)
+
+upstream_repository:
+  name: Simpler Stock Management (simple-stock-management)
+  url: https://github.com/ConsciousUniverse/simple-stock-management
+  license: GPL-3.0
+  branch: main
+  version: v5.3.1-beta
+  baseline_commit: f22cf6beccf46cc110cac33a2b59a595ec23f037
+  baseline_tag: sqe-upstream-baseline
+  retrieval_date: 2026-11-29
+  registration_status: PENDING_USER_CONFIRMATION
+  selected_module: stock_manager
+  selected_workflows:
+    - id: WF-01
+      name: Request and Submit Stock Transfer (Shop User)
+    - id: WF-02
+      name: Dispatch or Cancel Pending Stock Transfer (Warehouse Manager / Shop User)
+  shared_records:
+    - Item (warehouse stock inventory: sku, description, retail_price, quantity, is_active)
+    - TransferItem (transfer lifecycle: shop_user, item, quantity, ordered)
+    - ShopItem (shop inventory: shop_user, item, quantity)
+  roles:
+    - managers (Warehouse Manager)
+    - shop_users (Shop User)
+
+submission_artifacts:
+  zip_filename: Project_24I-3069_24I-3124_24I-3083_SE-5A.zip
+  pdf_filename: Project_24I-3069_24I-3124_24I-3083_SE-5A.pdf
+  github_repo_url: https://github.com/sarim751/Sqe-Project-Stock-Management-System
