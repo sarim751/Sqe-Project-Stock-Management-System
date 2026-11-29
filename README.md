@@ -36,8 +36,8 @@ This is **not** a substitute for a professional third-party audit, and the app h
 - **Warehouse Stock**: View and manage items in the warehouse.
 - **Shop Stock**: View items available in the shop.
 - **Transfers Pending**: View and manage pending stock transfers.
-- **Download Stock Data**: Both warehouse and shop stock data may be downloaded as an excel spreadsheet.
-- **Upload Stock Data**: Both warehouse and shop stock data may be uploaded as an excel spreadsheet and ingested into the database. The spreadsheet is considered the 'source of truth'! Important note: the unique identifer for each record is the SKU.
+- **Download Stock Data**: Both warehouse and shop stock data may be downloaded as an Excel spreadsheet.
+- **Upload Stock Data**: Both warehouse and shop stock data may be uploaded as an Excel spreadsheet and ingested into the database. The spreadsheet is the source of truth. The SKU uniquely identifies each record.
   - If records exist in the spreadsheet but not in the database, they are added to the database.
   - If records on the spreadsheet differ, the database is updated.
   - If records already in the database are not present on the spreadsheet, they are deleted from the database (this is optional and may be configured though a checkbox on the system admin page).
