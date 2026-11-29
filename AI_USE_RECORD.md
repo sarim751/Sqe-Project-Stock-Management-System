@@ -73,3 +73,12 @@
 - **Verification Performed (Agent)**: Checked added relative link targets, inspected the changed paths, and ran Git's whitespace check.
 - **Student Modifications**: None recorded for these edits.
 - **Student Reviewer**: Taaha Urfan (24I-3083) | **Review Status**: PENDING HUMAN REVIEW
+
+### Entry AI-07 — Documentation follow-up
+- **Date**: 2026-11-29
+- **AI Tool**: OpenAI Codex
+- **Prompt**: Add five more small documentation commits under T-Urfan and keep project source code as it is.
+- **Generated Output**: Clarified SKU matching, linked quick-start references, and expanded the indexes for reports and saved test evidence.
+- **Verification Performed (Agent)**: Checked new link targets and Markdown-only changed paths, and ran Git's whitespace check.
+- **Student Modifications**: None recorded for these edits.
+- **Student Reviewer**: Taaha Urfan (24I-3083) | **Review Status**: PENDING HUMAN REVIEW
