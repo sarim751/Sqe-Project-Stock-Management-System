@@ -64,8 +64,14 @@ class TestTransferToShopBusinessLogic:
         with pytest.raises(LookupError, match="already been ordered"):
             transfer_to_shop(sample_item, shop_user1, 5, complete=False)
 
+    def test_dispatch_without_submitted_transfer_raises_lookup_error(self, admin_config, sample_item, shop_user1):
+        with pytest.raises(LookupError, match="No submitted transfer request"):
+            transfer_to_shop(sample_item, shop_user1.id, 5, complete=True, manager=True)
+        assert Item.objects.get(pk=sample_item.pk).quantity == 20
+
     def test_dispatch_concurrent_race_condition_zero_rows_updated(self, admin_config, sample_item, shop_user1):
         # Simulate another transaction depleting warehouse stock after item was loaded in memory
+        TransferItem.objects.create(shop_user=shop_user1, item=sample_item, quantity=10, ordered=True)
         Item.objects.filter(pk=sample_item.pk).update(quantity=2)
         with pytest.raises(ValueError, match="Not enough stock to transfer"):
             transfer_to_shop(sample_item, shop_user1.id, 10, complete=True, manager=True)

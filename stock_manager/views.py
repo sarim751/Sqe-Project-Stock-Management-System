@@ -347,6 +347,13 @@ def transfer_to_shop(
             # check-then-update race).
             shop_user = User.objects.get(id=shop_user)
             with transaction.atomic():
+                deleted_count, _ = TransferItem.objects.filter(
+                    item=item, shop_user=shop_user, ordered=True
+                ).delete()
+                if not deleted_count:
+                    raise LookupError(
+                        "No submitted transfer request found for this item and shop user."
+                    )
                 rows = Item.objects.filter(
                     pk=item.pk, quantity__gte=transfer_quantity
                 ).update(quantity=F("quantity") - transfer_quantity)
@@ -358,7 +365,6 @@ def transfer_to_shop(
                 ShopItem.objects.filter(pk=shop_item.pk).update(
                     quantity=F("quantity") + transfer_quantity
                 )
-                TransferItem.objects.filter(item=item, shop_user=shop_user).delete()
             item.refresh_from_db()
 
 
