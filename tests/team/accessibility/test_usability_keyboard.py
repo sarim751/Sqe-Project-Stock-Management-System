@@ -32,17 +32,15 @@ def test_usability_wf01_error_recovery_and_submission(page, live_server, seeded_
     page.locator('button[type="submit"]').click()
     expect(page.locator("#userStatus")).to_contain_text("Hello sqe_shop1", timeout=10000)
 
-    # Submit value rejected by BR-01 (999 > available 50)
+    # Submit value rejected by BR-01 (999 > available 50); await both /api/transfer/ error & /api/items/ reload
     qty_input = page.locator('input.xferQntField[data-sku="SKU-KB-001"]')
     expect(qty_input).to_be_visible(timeout=10000)
-    qty_input.fill("999")
-    qty_input.blur()
-
-    # Wait for alert dialog triggered by server 400 error
-    page.wait_for_function("() => document.querySelectorAll('#itemTable3 tr').length === 0", timeout=5000)
+    with page.expect_response(lambda r: "/api/items/" in r.url and r.request.method == "GET", timeout=10000):
+        qty_input.fill("999")
+        qty_input.blur()
     assert any("not enough stock" in msg.lower() for msg in dialogs), f"Expected stock error message, got: {dialogs}"
 
-    # Correct the value to 5 and resubmit
+    # Correct the value to 5 and resubmit after table refresh completes
     qty_input = page.locator('input.xferQntField[data-sku="SKU-KB-001"]')
     expect(qty_input).to_be_visible(timeout=10000)
     qty_input.fill("5")
@@ -90,13 +88,15 @@ def test_usability_wf02_keyboard_only_login_and_dispatch(page, live_server, seed
     # Submit form using Enter key
     page.keyboard.press("Enter")
     expect(page.locator("#userStatus")).to_contain_text("Hello sqe_manager", timeout=10000)
+    page.wait_for_load_state("networkidle")
 
     # Wait for Transfers Pending dispatch button and activate via keyboard focus + Enter
     dispatch_btn = page.locator("#dispatchButton-SKU-KB-001")
     expect(dispatch_btn).to_be_visible(timeout=10000)
     dispatch_btn.focus()
     assert page.evaluate("document.activeElement.id") == "dispatchButton-SKU-KB-001"
-    page.keyboard.press("Enter")
+    with page.expect_response(lambda r: "/api/complete-transfer/" in r.url and r.status == 200, timeout=10000):
+        page.keyboard.press("Enter")
 
     expect(page.locator('#itemTable3 tr[data-sku="SKU-KB-001"]')).to_have_count(0, timeout=10000)
     page.screenshot(path=str(EVIDENCE_DIR / "usability_wf02_keyboard_dispatched.png"), full_page=True)

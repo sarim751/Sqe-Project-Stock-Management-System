@@ -80,12 +80,8 @@ def test_rejected_operations_preserve_shared_record_state(live_server, shop1_htt
     assert not ShopItem.objects.filter(item__sku="SKU-MS-002", shop_user=seeded_env["shop1"]).exists()
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Genuine Upstream Defect DEF-01: Repeated POST /api/complete-transfer/ dispatches stock twice without verifying TransferItem existence.",
-)
 def test_defect_def01_repeated_dispatch_must_not_double_deduct(live_server, shop1_http, manager_http, seeded_env):
-    """FR-11 / BR-03: A repeated identical dispatch must be rejected without deducting warehouse stock twice."""
+    """FR-11 / BR-03: A repeated identical dispatch must be rejected without deducting warehouse stock twice (DEF-01 FIXED)."""
     shop1_http.post(
         f"{live_server.url}/api/transfer/",
         json={"sku": "SKU-KB-001", "transfer_quantity": 5},

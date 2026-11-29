@@ -22,6 +22,9 @@ def _login(page, base_url: str, username: str, password: str):
     page.locator('input[name="password"]').fill(password)
     page.locator('button[type="submit"]').click()
     expect(page.locator("#userStatus")).to_contain_text(f"Hello {username}", timeout=10000)
+    # Wait for initial dashboard AJAX fan-out (tailor_dashboard -> setEditLockStatus -> fetchItems)
+    # to settle so subsequent form edits are never overwritten by a late table refresh.
+    page.wait_for_load_state("networkidle")
 
 
 # =============================================================================
@@ -68,15 +71,14 @@ class TestUC01RequestAndAmendTransfer:
         assert TransferItem.objects.get(item__sku="SKU-MS-002", shop_user=seeded_env["shop1"]).quantity == 4
 
     def test_uc01_exc1_over_stock_quantity_rejected_with_alert(self, page, live_server, seeded_env):
-        dialogs = []
-        page.on("dialog", lambda d: (dialogs.append(d.message), d.accept()))
         _login(page, live_server.url, "sqe_shop1", "SqeShop1#2026!")
         inp = page.locator('input.xferQntField[data-sku="SKU-KB-001"]')
         expect(inp).to_be_visible(timeout=10000)
-        inp.fill("51")
-        inp.blur()
-        page.wait_for_timeout(800)
-        assert any("not enough stock" in m.lower() for m in dialogs)
+        with page.expect_event("dialog", timeout=10000) as ev:
+            inp.fill("51")
+            inp.blur()
+        assert "not enough stock" in ev.value.message.lower()
+        ev.value.accept()
         assert not TransferItem.objects.filter(item__sku="SKU-KB-001").exists()
 
     def test_uc01_exc2_transfer_blocked_when_maintenance_mode_on(self, page, live_server, seeded_env):
@@ -119,25 +121,23 @@ class TestUC02SubmitTransferRequest:
         assert TransferItem.objects.get(item__sku="SKU-KB-001", shop_user=seeded_env["shop1"]).ordered is True
 
     def test_uc02_exc1_submit_with_no_pending_items_shows_alert(self, page, live_server, seeded_env):
-        dialogs = []
-        page.on("dialog", lambda d: (dialogs.append(d.message), d.accept()))
         _login(page, live_server.url, "sqe_shop1", "SqeShop1#2026!")
         expect(page.locator("#submitTransferRequest")).to_be_visible(timeout=10000)
-        page.locator("#submitTransferRequest").click()
-        page.wait_for_timeout(800)
-        assert any("no outstanding items" in m.lower() for m in dialogs)
+        with page.expect_event("dialog", timeout=10000) as ev:
+            page.locator("#submitTransferRequest").click()
+        assert "no outstanding items" in ev.value.message.lower()
+        ev.value.accept()
 
     def test_uc02_exc2_amend_already_submitted_transfer_rejected(self, page, live_server, seeded_env):
-        dialogs = []
-        page.on("dialog", lambda d: (dialogs.append(d.message), d.accept()))
         TransferItem.objects.create(shop_user=seeded_env["shop1"], item=seeded_env["items"]["SKU-KB-001"], quantity=5, ordered=True)
         _login(page, live_server.url, "sqe_shop1", "SqeShop1#2026!")
         inp = page.locator('input.xferQntField[data-sku="SKU-KB-001"]')
         expect(inp).to_be_visible(timeout=10000)
-        inp.fill("9")
-        inp.blur()
-        page.wait_for_timeout(800)
-        assert any("already been ordered" in m.lower() for m in dialogs)
+        with page.expect_event("dialog", timeout=10000) as ev:
+            inp.fill("9")
+            inp.blur()
+        assert "already been ordered" in ev.value.message.lower()
+        ev.value.accept()
         assert TransferItem.objects.get(item__sku="SKU-KB-001", shop_user=seeded_env["shop1"]).quantity == 5
 
 
@@ -151,7 +151,8 @@ class TestUC03DispatchTransfer:
         _login(page, live_server.url, "sqe_manager", "SqeManager#2026!")
         btn = page.locator("#dispatchButton-SKU-KB-001")
         expect(btn).to_be_visible(timeout=10000)
-        btn.click()
+        with page.expect_response(lambda r: "/api/complete-transfer/" in r.url and r.status == 200, timeout=10000):
+            btn.click()
         expect(page.locator('#itemTable3 tr[data-sku="SKU-KB-001"]')).to_have_count(0, timeout=10000)
         page.screenshot(path=str(SHOT_DIR / "uc03_main_dispatched.png"))
         assert Item.objects.get(sku="SKU-KB-001").quantity == 40
@@ -165,7 +166,8 @@ class TestUC03DispatchTransfer:
         expect(qty_field).to_be_visible(timeout=10000)
         qty_field.fill("7")
         qty_field.blur()
-        page.locator("#dispatchButton-SKU-KB-001").click()
+        with page.expect_response(lambda r: "/api/complete-transfer/" in r.url and r.status == 200, timeout=10000):
+            page.locator("#dispatchButton-SKU-KB-001").click()
         expect(page.locator('#itemTable3 tr[data-sku="SKU-KB-001"]')).to_have_count(0, timeout=10000)
         assert Item.objects.get(sku="SKU-KB-001").quantity == 43
         assert ShopItem.objects.get(item__sku="SKU-KB-001", shop_user=seeded_env["shop1"]).quantity == 7
@@ -174,9 +176,11 @@ class TestUC03DispatchTransfer:
         TransferItem.objects.create(shop_user=seeded_env["shop1"], item=seeded_env["items"]["SKU-MS-002"], quantity=5, ordered=True)
         _login(page, live_server.url, "sqe_manager", "SqeManager#2026!")
         expect(page.locator("#dispatchButton-SKU-MS-002")).to_be_visible(timeout=10000)
-        page.locator("#updateModeSwitch").click()
+        with page.expect_response(lambda r: "/api/set_edit_lock_status/" in r.url and r.status == 200, timeout=10000):
+            page.locator("#updateModeSwitch").click()
         expect(page.locator(".maintenanceMode")).to_be_visible(timeout=10000)
-        page.locator("#dispatchButton-SKU-MS-002").click()
+        with page.expect_response(lambda r: "/api/complete-transfer/" in r.url and r.status == 200, timeout=10000):
+            page.locator("#dispatchButton-SKU-MS-002").click()
         expect(page.locator('#itemTable3 tr[data-sku="SKU-MS-002"]')).to_have_count(0, timeout=10000)
         assert Item.objects.get(sku="SKU-MS-002").quantity == 20
 
@@ -189,8 +193,9 @@ class TestUC03DispatchTransfer:
         expect(qty_field).to_be_visible(timeout=10000)
         qty_field.fill("99")
         qty_field.blur()
-        page.locator("#dispatchButton-SKU-KB-001").click()
-        page.wait_for_timeout(800)
+        with page.expect_response(lambda r: "/api/complete-transfer/" in r.url, timeout=10000):
+            page.locator("#dispatchButton-SKU-KB-001").click()
+        page.wait_for_timeout(200)
         assert any("not enough stock" in m.lower() for m in dialogs)
         assert Item.objects.get(sku="SKU-KB-001").quantity == 50
 
@@ -203,8 +208,9 @@ class TestUC03DispatchTransfer:
         expect(qty_field).to_be_visible(timeout=10000)
         qty_field.fill("0")
         qty_field.blur()
-        page.locator("#dispatchButton-SKU-KB-001").click()
-        page.wait_for_timeout(800)
+        with page.expect_response(lambda r: "/api/complete-transfer/" in r.url, timeout=10000):
+            page.locator("#dispatchButton-SKU-KB-001").click()
+        page.wait_for_timeout(200)
         assert any("positive integer" in m.lower() for m in dialogs)
         assert Item.objects.get(sku="SKU-KB-001").quantity == 50
 
@@ -280,9 +286,9 @@ class TestUC05ManageWarehouseCatalog:
         _login(page, live_server.url, "sqe_manager", "SqeManager#2026!")
         qty_inp = page.locator('input.wh_editable-field[data-sku="SKU-KB-001"][data-field="quantity"]')
         expect(qty_inp).to_be_visible(timeout=10000)
-        qty_inp.fill("65")
-        qty_inp.blur()
-        page.wait_for_timeout(800)
+        with page.expect_response(lambda r: "/api/items/SKU-KB-001/" in r.url and r.request.method == "PUT", timeout=10000):
+            qty_inp.fill("65")
+            qty_inp.blur()
         assert Item.objects.get(sku="SKU-KB-001").quantity == 65
 
     def test_uc05_alt2_manager_soft_deletes_item(self, page, live_server, seeded_env):
@@ -306,16 +312,15 @@ class TestUC05ManageWarehouseCatalog:
         assert not Item.objects.filter(sku="E2E-BAD-PRC").exists()
 
     def test_uc05_exc2_duplicate_active_sku_rejected_with_alert(self, page, live_server, seeded_env):
-        dialogs = []
-        page.on("dialog", lambda d: (dialogs.append(d.message), d.accept()))
         _login(page, live_server.url, "sqe_manager", "SqeManager#2026!")
         page.locator("#sku").fill("SKU-KB-001")
         page.locator("#description").fill("Duplicate")
         page.locator("#retail_price").fill("10.00")
         page.locator("#quantity").fill("5")
-        page.locator("#addItem").click()
-        page.wait_for_timeout(800)
-        assert any("already exists" in m.lower() for m in dialogs)
+        with page.expect_event("dialog", timeout=10000) as ev:
+            page.locator("#addItem").click()
+        assert "already exists" in ev.value.message.lower()
+        ev.value.accept()
 
 
 # =============================================================================
