@@ -5,6 +5,8 @@
 
 ---
 
+Before the demo, use the [SQE quick start](../../SQE_QUICKSTART.md) to set up the local environment and the [team ownership notes](../14-ai-use/team-ownership.md) to find each member's assigned material.
+
 ## 1. Quick-Reference Live Demonstration Commands (Phase 22.1)
 
 ```powershell
