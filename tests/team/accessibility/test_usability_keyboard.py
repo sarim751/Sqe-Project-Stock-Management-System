@@ -94,7 +94,8 @@ def test_usability_wf02_keyboard_only_login_and_dispatch(page, live_server, seed
     expect(dispatch_btn).to_be_visible(timeout=10000)
     dispatch_btn.focus()
     assert page.evaluate("document.activeElement.id") == "dispatchButton-SKU-KB-001"
-    page.keyboard.press("Enter")
+    with page.expect_response(lambda r: "/api/complete-transfer/" in r.url and r.status == 200, timeout=10000):
+        page.keyboard.press("Enter")
 
     expect(page.locator('#itemTable3 tr[data-sku="SKU-KB-001"]')).to_have_count(0, timeout=10000)
     page.screenshot(path=str(EVIDENCE_DIR / "usability_wf02_keyboard_dispatched.png"), full_page=True)

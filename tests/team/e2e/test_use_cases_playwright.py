@@ -148,7 +148,8 @@ class TestUC03DispatchTransfer:
         _login(page, live_server.url, "sqe_manager", "SqeManager#2026!")
         btn = page.locator("#dispatchButton-SKU-KB-001")
         expect(btn).to_be_visible(timeout=10000)
-        btn.click()
+        with page.expect_response(lambda r: "/api/complete-transfer/" in r.url and r.status == 200, timeout=10000):
+            btn.click()
         expect(page.locator('#itemTable3 tr[data-sku="SKU-KB-001"]')).to_have_count(0, timeout=10000)
         page.screenshot(path=str(SHOT_DIR / "uc03_main_dispatched.png"))
         assert Item.objects.get(sku="SKU-KB-001").quantity == 40
@@ -162,7 +163,8 @@ class TestUC03DispatchTransfer:
         expect(qty_field).to_be_visible(timeout=10000)
         qty_field.fill("7")
         qty_field.blur()
-        page.locator("#dispatchButton-SKU-KB-001").click()
+        with page.expect_response(lambda r: "/api/complete-transfer/" in r.url and r.status == 200, timeout=10000):
+            page.locator("#dispatchButton-SKU-KB-001").click()
         expect(page.locator('#itemTable3 tr[data-sku="SKU-KB-001"]')).to_have_count(0, timeout=10000)
         assert Item.objects.get(sku="SKU-KB-001").quantity == 43
         assert ShopItem.objects.get(item__sku="SKU-KB-001", shop_user=seeded_env["shop1"]).quantity == 7
@@ -171,9 +173,11 @@ class TestUC03DispatchTransfer:
         TransferItem.objects.create(shop_user=seeded_env["shop1"], item=seeded_env["items"]["SKU-MS-002"], quantity=5, ordered=True)
         _login(page, live_server.url, "sqe_manager", "SqeManager#2026!")
         expect(page.locator("#dispatchButton-SKU-MS-002")).to_be_visible(timeout=10000)
-        page.locator("#updateModeSwitch").click()
+        with page.expect_response(lambda r: "/api/set_edit_lock_status/" in r.url and r.status == 200, timeout=10000):
+            page.locator("#updateModeSwitch").click()
         expect(page.locator(".maintenanceMode")).to_be_visible(timeout=10000)
-        page.locator("#dispatchButton-SKU-MS-002").click()
+        with page.expect_response(lambda r: "/api/complete-transfer/" in r.url and r.status == 200, timeout=10000):
+            page.locator("#dispatchButton-SKU-MS-002").click()
         expect(page.locator('#itemTable3 tr[data-sku="SKU-MS-002"]')).to_have_count(0, timeout=10000)
         assert Item.objects.get(sku="SKU-MS-002").quantity == 20
 
