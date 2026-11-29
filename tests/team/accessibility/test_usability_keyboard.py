@@ -32,17 +32,15 @@ def test_usability_wf01_error_recovery_and_submission(page, live_server, seeded_
     page.locator('button[type="submit"]').click()
     expect(page.locator("#userStatus")).to_contain_text("Hello sqe_shop1", timeout=10000)
 
-    # Submit value rejected by BR-01 (999 > available 50)
+    # Submit value rejected by BR-01 (999 > available 50); await both /api/transfer/ error & /api/items/ reload
     qty_input = page.locator('input.xferQntField[data-sku="SKU-KB-001"]')
     expect(qty_input).to_be_visible(timeout=10000)
-    qty_input.fill("999")
-    qty_input.blur()
-
-    # Wait for alert dialog triggered by server 400 error
-    page.wait_for_function("() => document.querySelectorAll('#itemTable3 tr').length === 0", timeout=5000)
+    with page.expect_response(lambda r: "/api/items/" in r.url and r.request.method == "GET", timeout=10000):
+        qty_input.fill("999")
+        qty_input.blur()
     assert any("not enough stock" in msg.lower() for msg in dialogs), f"Expected stock error message, got: {dialogs}"
 
-    # Correct the value to 5 and resubmit
+    # Correct the value to 5 and resubmit after table refresh completes
     qty_input = page.locator('input.xferQntField[data-sku="SKU-KB-001"]')
     expect(qty_input).to_be_visible(timeout=10000)
     qty_input.fill("5")
