@@ -88,6 +88,7 @@ def test_usability_wf02_keyboard_only_login_and_dispatch(page, live_server, seed
     # Submit form using Enter key
     page.keyboard.press("Enter")
     expect(page.locator("#userStatus")).to_contain_text("Hello sqe_manager", timeout=10000)
+    page.wait_for_load_state("networkidle")
 
     # Wait for Transfers Pending dispatch button and activate via keyboard focus + Enter
     dispatch_btn = page.locator("#dispatchButton-SKU-KB-001")

@@ -22,6 +22,9 @@ def _login(page, base_url: str, username: str, password: str):
     page.locator('input[name="password"]').fill(password)
     page.locator('button[type="submit"]').click()
     expect(page.locator("#userStatus")).to_contain_text(f"Hello {username}", timeout=10000)
+    # Wait for initial dashboard AJAX fan-out (tailor_dashboard -> setEditLockStatus -> fetchItems)
+    # to settle so subsequent form edits are never overwritten by a late table refresh.
+    page.wait_for_load_state("networkidle")
 
 
 # =============================================================================
