@@ -12,4 +12,4 @@ Start with the [SQE quick start](../SQE_QUICKSTART.md) for setup and test comman
 | Defects and project closeout | [Defect register](12-defect-management/defect-register.md) and [monitoring and completion](13-monitoring-completion/monitoring-and-completion.md) |
 | Viva preparation and team responsibilities | [Viva guide](15-viva/viva-preparation.md) and [team ownership](14-ai-use/team-ownership.md) |
 
-The [evidence directory](../evidence/) contains saved test outputs and reports. The [AI-use record](../AI_USE_RECORD.md) documents AI assistance and student review status.
+The [test evidence index](../evidence/README.md) contains saved test outputs and reports. The [AI-use record](../AI_USE_RECORD.md) documents AI assistance and student review status.
