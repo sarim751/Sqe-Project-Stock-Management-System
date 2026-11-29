@@ -36,13 +36,15 @@ Triggered automatically on every `pull_request` to `main`, every `push` to `main
 
 ---
 
-## 3. Blocked Pull Request & Documented Fix Pull Request Status
+## 3. Verified Blocked Pull Request & Documented Fix Pull Request Evidence (Live GitHub Actions)
 
-> [!IMPORTANT]
-> **Remote GitHub Authorization Required (Rule 17)**: Per mandatory execution Rule 17, this agent must NOT publish repositories, create remote branches/PRs, or modify branch protection settings on `https://github.com/sarim751` without explicit user authorization.
->
-> **Prepared Local Branches & Verification Ready to Push Upon Authorization**:
-> 1. **Documented Fix PR (`fix/def-01-prevent-duplicate-dispatch`)**: Fixes genuine Critical defect **DEF-01** (`stock_manager/views.py` `transfer_to_shop` verifies an existing `ordered=True` `TransferItem` inside `transaction.atomic()` before decrementing stock; removes `@pytest.mark.xfail` from `test_defect_def01_repeated_dispatch_must_not_double_deduct` — **FAILS before fix, PASSES after fix**).
-> 2. **Controlled Blocked PR (`demo/blocked-pr-br01-regression`)**: Introduces a clearly labeled business-rule regression (`if transfer_quantity <= 0:` changed to `if transfer_quantity < 0:` at `stock_manager/views.py:290`), proving unit tests, API 3-pt BVA tests, and `quality-gate` fail and block `deploy-demo`.
->
-> **Remaining Action for User**: Authorize creation/push to `https://github.com/sarim751/sqe-simple-stock-management` (public repo), enable Branch Protection on `main` requiring `Build, Test, Coverage, Mutation & Static Quality Gate`, open both PRs, and attach the genuine GitHub Actions run URLs & screenshots into `evidence/ci/`.
+1. **Controlled Blocked PR (#3 — `demo/blocked-pr-br01-regression`, commit `da13a53`)**:
+   - **PR URL**: https://github.com/sarim751/Sqe-Project-Stock-Management-System/pull/3
+   - **GitHub Actions Run (FAILED as expected)**: https://github.com/sarim751/Sqe-Project-Stock-Management-System/actions/runs/46290996980
+   - **Verified Outcome**: Intentionally introduced `BR-01` regression (`if transfer_quantity <= 0:` → `< 0` in `stock_manager/views.py:290,329`). Unit tests `test_non_positive_quantity_raises[0]` and `test_transfer_item_all_branches` **FAILED**, coverage gate **FAILED**, `Safe Demonstration Deployment` was **SKIPPED/BLOCKED**, and GitHub Branch Protection disabled the **Merge** button. Left unmerged as evidence.
+
+2. **Documented Fix PR (#2 — `fix/def-01-prevent-duplicate-dispatch`, commit `a8dbc7f`)**:
+   - **PR URL**: https://github.com/sarim751/Sqe-Project-Stock-Management-System/pull/2
+   - **GitHub Actions Run (PASSED 100%)**: https://github.com/sarim751/Sqe-Project-Stock-Management-System/actions/runs/46289799006
+   - **Reviews**: Approved by **AbdullahMohzar** (`24I-3124`) and **T-Urfan** (`24I-3083`).
+   - **Verified Outcome**: Fixed genuine Critical defect **`DEF-01`** (requires an `ordered=True` `TransferItem` inside `transaction.atomic()` before decrementing stock; removed `@pytest.mark.xfail` from `test_defect_def01_repeated_dispatch_must_not_double_deduct`). All gates — OpenAPI generator, unit + ≥99% coverage, API/integration/recovery, 36/36 Playwright tests, mutation ≥85%, `pip-audit`, SonarCloud scan, and `Safe Demonstration Deployment` — **PASSED** and PR #2 merged into `main`.

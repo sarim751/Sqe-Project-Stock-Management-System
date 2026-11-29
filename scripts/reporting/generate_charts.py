@@ -84,7 +84,45 @@ def make_pareto_chart():
     plt.close(fig)
 
 
+def make_mutation_chart():
+    init = json.loads((REPO_ROOT / "evidence" / "mutation" / "initial_mutation.json").read_text(encoding="utf-8"))["summary"]
+    fin = json.loads((REPO_ROOT / "evidence" / "mutation" / "final_mutation.json").read_text(encoding="utf-8"))["summary"]
+
+    labels = ["Initial Baseline\n(50 unit tests)", "Final Strengthened\n(55 unit tests)"]
+    killed = [init["killed"], fin["killed"]]
+    survived = [init["survived"], fin["survived"]]
+    scores = [init["mutation_score_pct"], fin["mutation_score_pct"]]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.5, 4.0))
+    x = range(len(labels))
+    ax1.bar(x, killed, label="Killed", color="#2f855a", width=0.45)
+    ax1.bar(x, survived, bottom=killed, label="Survived", color="#e53e3e", width=0.45)
+    ax1.set_xticks(list(x))
+    ax1.set_xticklabels(labels)
+    ax1.set_ylabel("Mutants (Total = 57)")
+    ax1.set_title("Mutant Outcomes (Killed vs. Survived)")
+    ax1.legend()
+    for i, (k, s) in enumerate(zip(killed, survived)):
+        ax1.text(i, k / 2, f"Killed\n{k}", ha="center", va="center", color="white", fontweight="bold", fontsize=9)
+        ax1.text(i, k + s / 2, f"{s}", ha="center", va="center", color="white", fontweight="bold", fontsize=9)
+
+    bars = ax2.bar(labels, scores, color=["#dd6b20", "#2f855a"], width=0.45)
+    ax2.axhline(85, color="#1a365d", linestyle="--", linewidth=1.5, label="CI Quality Gate (>=85%)")
+    ax2.set_ylim(0, 108)
+    ax2.set_ylabel("Mutation Score (%)")
+    ax2.set_title("Mutation Score Improvement (+43.86%)")
+    ax2.legend()
+    for b in bars:
+        ax2.text(b.get_x() + b.get_width() / 2, b.get_height() + 2, f"{b.get_height():.2f}%", ha="center", fontweight="bold")
+
+    fig.suptitle("Mutation Analysis with 3 Custom Business-Rule Operators (57 Mutants)", fontweight="bold")
+    fig.tight_layout()
+    fig.savefig(CHART_DIR / "mutation_before_after.png", dpi=160)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     make_k6_chart()
     make_pareto_chart()
+    make_mutation_chart()
     print(f"Charts saved to {CHART_DIR}")

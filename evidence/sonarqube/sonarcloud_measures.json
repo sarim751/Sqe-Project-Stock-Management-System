@@ -1,0 +1,83 @@
+{
+  "component": {
+    "id": "AaIoEEIe-e64WDcPywDI",
+    "key": "sarim751_Sqe-Project-Stock-Management-System",
+    "name": "Simpler Stock Management (SE3002 SQE)",
+    "qualifier": "TRK",
+    "measures": [
+      {
+        "metric": "coverage",
+        "value": "47.8",
+        "bestValue": false
+      },
+      {
+        "metric": "reliability_rating",
+        "value": "1.0",
+        "bestValue": true
+      },
+      {
+        "metric": "complexity",
+        "value": "240"
+      },
+      {
+        "metric": "duplicated_lines_density",
+        "value": "2.1",
+        "bestValue": false
+      },
+      {
+        "metric": "code_smells",
+        "value": "2",
+        "bestValue": false
+      },
+      {
+        "metric": "security_rating",
+        "value": "2.0",
+        "bestValue": false
+      },
+      {
+        "metric": "security_hotspots",
+        "value": "0",
+        "bestValue": true
+      },
+      {
+        "metric": "sqale_index",
+        "value": "10",
+        "bestValue": false
+      },
+      {
+        "metric": "sqale_rating",
+        "value": "1.0",
+        "bestValue": true
+      },
+      {
+        "metric": "bugs",
+        "value": "0",
+        "bestValue": true
+      },
+      {
+        "metric": "branch_coverage",
+        "value": "99.1",
+        "bestValue": false
+      },
+      {
+        "metric": "cognitive_complexity",
+        "value": "406",
+        "bestValue": false
+      },
+      {
+        "metric": "ncloc",
+        "value": "1692"
+      },
+      {
+        "metric": "vulnerabilities",
+        "value": "1",
+        "bestValue": false
+      },
+      {
+        "metric": "line_coverage",
+        "value": "42.1",
+        "bestValue": false
+      }
+    ]
+  }
+}
