@@ -3,6 +3,8 @@
 **Captured On**: 2026-11-29  
 **Host OS**: Microsoft Windows 11 (x64)
 
+This manifest records the tools used for the environment captured above. See the [SQE quick start](SQE_QUICKSTART.md) for setup and execution commands and the [SQE requirements file](requirements-sqe.txt) for Python dependency declarations.
+
 | Tool / Library | Exact Verified Version | Role in Project |
 |---|---|---|
 | Python | `3.12.6` | Primary runtime & test language |
