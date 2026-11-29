@@ -40,4 +40,4 @@ powershell -ExecutionPolicy Bypass -File scripts\reset\reset_db.ps1
 ```
 
 *(Linux/macOS Bash equivalents: `scripts/setup/setup.sh`, `scripts/reset/reset_db.sh`.)*  
-See `PROJECT_STATUS.md`, `RUBRIC_CHECKLIST.md`, `AI_USE_RECORD.md`, `TOOL_VERSIONS.md`, and `docs/` for complete deliverables.
+See the [project status](PROJECT_STATUS.md), [rubric checklist](RUBRIC_CHECKLIST.md), [AI-use record](AI_USE_RECORD.md), [tool versions](TOOL_VERSIONS.md), and [documentation index](docs/README.md) for the project deliverables.
