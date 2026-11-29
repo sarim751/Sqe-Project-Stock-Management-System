@@ -73,3 +73,12 @@
 - **Verification Performed (Agent)**: Checked both links, reviewed the Markdown-only diff, and ran Git's whitespace check.
 - **Student Modifications**: None recorded for these edits.
 - **Student Reviewer**: Taaha Urfan (24I-3083) | **Review Status**: PENDING HUMAN REVIEW
+
+### Branch entry — Rubric and viva references
+- **Date**: 2026-11-29
+- **AI Tool**: OpenAI Codex
+- **Prompt**: Add three more small documentation commits to the separate branch under T-Urfan.
+- **Generated Output**: Added cross-references to the rubric checklist and viva preparation guide, and recorded this assistance.
+- **Verification Performed (Agent)**: Checked new link targets, inspected changed paths, and ran Git's whitespace check.
+- **Student Modifications**: None recorded for these edits.
+- **Student Reviewer**: Taaha Urfan (24I-3083) | **Review Status**: PENDING HUMAN REVIEW
