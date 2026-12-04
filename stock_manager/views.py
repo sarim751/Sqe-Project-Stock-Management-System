@@ -287,7 +287,7 @@ def transfer_item(request):
             {"detail": "Transfer quantity must be an integer."},
             status=status.HTTP_400_BAD_REQUEST,
         )
-    if transfer_quantity <= 0:
+    if transfer_quantity < 0:
         logger.debug("Invalid transfer quantity: less than or equal to zero.")
         return Response(
             {"detail": "Transfer quantity must be greater than zero."},
@@ -326,7 +326,7 @@ def transfer_to_shop(
         ).delete()
     else:
         transfer_quantity = int(transfer_quantity)
-        if transfer_quantity <= 0:
+        if transfer_quantity < 0:
             raise ValueError("Transfer quantity must be greater than zero.")
         if item.quantity < transfer_quantity:
             raise ValueError("Not enough stock to transfer")
